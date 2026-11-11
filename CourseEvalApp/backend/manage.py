@@ -14,16 +14,20 @@ from sqlalchemy import select
 import config
 from database import SessionLocal, init_db
 from models import Role, Status, User
-from security import hash_password
+from security import check_password_strength, hash_password
 
 
 def create_admin() -> None:
     init_db()
     email = input("Admin email: ").strip().lower()
     name = input("Full name: ").strip()
-    password = getpass.getpass(f"Password (at least {config.MIN_PASSWORD_LENGTH} characters): ")
-    if len(password) < config.MIN_PASSWORD_LENGTH or password != getpass.getpass("Repeat password: "):
-        sys.exit("Passwords did not match or are too short; nothing was created.")
+    password = getpass.getpass(f"Password (at least {config.MIN_PASSWORD_LENGTH} characters, letters and numbers or symbols): ")
+    try:
+        check_password_strength(password)
+    except ValueError as exc:
+        sys.exit(f"{exc}; nothing was changed.")
+    if password != getpass.getpass("Repeat password: "):
+        sys.exit("Passwords did not match; nothing was changed.")
 
     with SessionLocal() as db:
         user = db.scalar(select(User).where(User.email == email))
@@ -34,7 +38,9 @@ def create_admin() -> None:
         user.role = Role.ADMIN
         user.status = Status.APPROVED
         user.reviewed_at = datetime.now(timezone.utc)
-        user.token_version = (user.token_version or 0) + 1
+        user.token_version = (user.token_version or 0) + 1  # signs out old sessions
+        user.failed_logins = 0      # a reset also lifts any login lockout
+        user.locked_until = None
         db.commit()
         print(f"Admin account ready: {email}")
 

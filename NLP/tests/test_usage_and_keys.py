@@ -112,3 +112,21 @@ def test_local_model_usage_costs_nothing():
     meter.add("local", 5000, 0, 500)
     assert meter.cost_usd() == 0.0
     assert meter.as_dict()["input_tokens"] == 5000
+
+
+def test_a_failed_run_still_reports_what_it_spent(fake_openai, monkeypatch):
+    """Credit running out mid-run stops it; the exception carries the tokens already used, so the app can count them."""
+    calls, behaviour = fake_openai
+    real_post = main.requests.post
+
+    def post_then_run_out(url, headers=None, json=None, timeout=None):
+        if len(calls) >= 1:  # the first call succeeds, every later one hits "no credit"
+            behaviour["status"], behaviour["error_code"] = 429, "insufficient_quota"
+        return real_post(url, headers=headers, json=json, timeout=timeout)
+
+    monkeypatch.setattr(main.requests, "post", post_then_run_out)
+    with pytest.raises(LLMAccountError) as raised:
+        run()
+    usage = raised.value.llm_usage
+    assert usage["input_tokens"] >= 1000 and usage["output_tokens"] >= 100
+    assert usage["estimated_cost_usd"] > 0

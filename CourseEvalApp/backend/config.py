@@ -18,9 +18,12 @@ def _env(name: str, default: str = "") -> str:
 # Postgres in production, e.g. postgresql+psycopg2://user:password@localhost:5432/courseeval
 # Falls back to a local SQLite file for development.
 DATABASE_URL = _env("DATABASE_URL", f"sqlite:///{(BASE_DIR / 'courseeval_dev.db').as_posix()}")
+# Interactive API pages (/docs, /redoc, /openapi.json): on for local development (SQLite), off in production
+API_DOCS = _env("API_DOCS", "on" if DATABASE_URL.startswith("sqlite") else "off").lower() == "on"
 
 # Signs login tokens. Required: the app refuses to start without it.
 JWT_SECRET_KEY = _env("JWT_SECRET_KEY")
+MIN_JWT_SECRET_CHARS = 32
 JWT_ALGORITHM = "HS256"
 ACCESS_TOKEN_MINUTES = int(_env("ACCESS_TOKEN_MINUTES", "120"))
 

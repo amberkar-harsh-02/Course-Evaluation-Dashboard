@@ -19,6 +19,15 @@ bearer = HTTPBearer(auto_error=False)
 _DUMMY_HASH = bcrypt.hashpw(b"timing-equalizer", bcrypt.gensalt()).decode()
 
 
+def check_password_strength(value: str) -> str:
+    """The password rule for every account (also used by manage.py). Raises ValueError with the reason."""
+    if len(value) < config.MIN_PASSWORD_LENGTH:
+        raise ValueError(f"Password must be at least {config.MIN_PASSWORD_LENGTH} characters")
+    if value.isdigit() or value.isalpha():
+        raise ValueError("Password must mix letters with numbers or symbols")
+    return value
+
+
 def hash_password(password: str) -> str:
     return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
 

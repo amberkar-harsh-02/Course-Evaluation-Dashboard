@@ -394,3 +394,29 @@ def test_very_long_file_names_are_shortened(client, db_session, make_user, analy
     with db_session() as db:
         name = db.query(Upload).one().original_filename
     assert len(name) == config.MAX_FILENAME_CHARS and name.endswith(".pdf")
+
+
+def test_failed_runs_count_what_they_spent(client, db_session, make_user, analysis_env, monkeypatch):
+    user_id = make_user("prof@csumb.edu")
+
+    def pipeline_runs_out_of_credit(**kwargs):
+        exc = type("LLMAccountError", (RuntimeError,), {})("The lab AI credit ran out.")
+        exc.llm_usage = {"input_tokens": 50_000, "cached_input_tokens": 0, "output_tokens": 5_000, "estimated_cost_usd": 1.25}
+        raise exc
+
+    monkeypatch.setattr(analysis, "load_pipeline", lambda: types.SimpleNamespace(analysis_pipeline=pipeline_runs_out_of_credit))
+    headers = auth_header(client, "prof@csumb.edu")
+    job = wait_for(client, headers, upload(client, headers).json()["job_id"])
+    assert job["status"] == "failed" and "ran out" in job["error"]
+    with db_session() as db:
+        entry = db.query(UsageLog).one()
+        assert entry.user_id == user_id and entry.cost_usd == 1.25 and entry.report_id is None
+
+
+def test_failures_before_any_ai_call_record_nothing(client, db_session, make_user, analysis_env):
+    make_user("prof@csumb.edu")
+    analysis_env["payload"] = {"parser": "pdf", "warnings": ["scan"], "quantitative": [], "responses": []}
+    headers = auth_header(client, "prof@csumb.edu")
+    assert wait_for(client, headers, upload(client, headers).json()["job_id"])["status"] == "failed"
+    with db_session() as db:
+        assert db.query(UsageLog).count() == 0

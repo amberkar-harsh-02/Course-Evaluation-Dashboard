@@ -1131,6 +1131,7 @@ def analysis_pipeline(course_id: str, raw_comments: list[Any], output_dir: Path 
     `api_key` makes this run use that key (a professor's own key) instead of the server's key.
     Token usage and estimated cost (at the chosen model's prices) are reported in metadata["usage"].
     Raises LLMAccountError when the provider rejects the key or the account has no credit.
+    If the run fails, the exception carries the tokens already used as `exc.llm_usage` (same shape as metadata["usage"]).
     """
     if model_id:
         chosen = model_catalog.find(model_choice, model_id)
@@ -1139,8 +1140,12 @@ def analysis_pipeline(course_id: str, raw_comments: list[Any], output_dir: Path 
     else:
         chosen = None  # lab OpenAI model (prices from settings) or the local model (free)
     prices = {k: chosen[k] for k in ("input", "cached_input", "output")} if chosen else None
-    with llm_run(api_key, model_id, prices):
-        return _analysis_pipeline(course_id, raw_comments, output_dir, write_files, dedupe_exact_comments, use_rag, model_choice, quantitative, extraction, progress)
+    with llm_run(api_key, model_id, prices) as meter:
+        try:
+            return _analysis_pipeline(course_id, raw_comments, output_dir, write_files, dedupe_exact_comments, use_rag, model_choice, quantitative, extraction, progress)
+        except Exception as exc:
+            exc.llm_usage = meter.as_dict()  # so the caller can still count what the failed run spent
+            raise
 
 def _analysis_pipeline(course_id: str, raw_comments: list[Any], output_dir: Path | None, write_files: bool, dedupe_exact_comments: bool, use_rag: bool, model_choice: str, quantitative: list[dict[str, Any]] | None, extraction: dict[str, Any] | None, progress: Callable[[str, int, int], None] | None) -> dict[str, Any]:
     output_dir = output_dir or BASE_DIR / "results" / "combined"

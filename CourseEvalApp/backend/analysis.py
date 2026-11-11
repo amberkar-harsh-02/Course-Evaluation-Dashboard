@@ -90,7 +90,9 @@ def run_pipeline(course_id: str, data: dict[str, Any], plan: credits.RunPlan, pr
         )
     except Exception as exc:
         if type(exc).__name__ == "LLMAccountError":
-            raise AnalysisError(str(exc)) from exc
+            error = AnalysisError(str(exc))
+            error.llm_usage = getattr(exc, "llm_usage", None)
+            raise error from exc
         raise
 
 
@@ -144,6 +146,18 @@ def store_upload(db, user: User, original_name: str, content: bytes) -> Upload:
         stored.unlink(missing_ok=True)  # do not leave a file with no database row
         raise
     return upload
+
+
+def record_failed_usage(user_id: int, plan: credits.RunPlan, exc: BaseException) -> None:
+    """Count what a failed run already spent, so failures cannot be used to run past the cap for free."""
+    usage = getattr(exc, "llm_usage", None)
+    if not usage or not (usage.get("input_tokens") or usage.get("output_tokens")):
+        return
+    try:
+        with session_factory() as db:
+            credits.record_usage(db, db.get(User, user_id), usage, plan, report_id=None)
+    except Exception:
+        logger.exception("Could not record the usage of a failed run for user %s", user_id)
 
 
 def discard_upload(upload_id: int) -> None:
@@ -263,14 +277,17 @@ def _run(job_id: str, user_id: int, upload_id: int, plan: credits.RunPlan, cours
             logger.info("Job %s finished: report %s for user %s", job_id, report.id, user_id)
     except AnalysisError as exc:
         _update(job_id, status="failed", error=str(exc))
+        record_failed_usage(user_id, plan, exc)
         discard_upload(upload_id)
     except requests.RequestException as exc:
         logger.exception("OCR server problem in job %s", job_id)
         _update(job_id, status="failed", error=f"The text-extraction server could not be reached ({exc.__class__.__name__}).")
+        record_failed_usage(user_id, plan, exc)
         discard_upload(upload_id)
-    except Exception:
+    except Exception as exc:
         logger.exception("Job %s failed", job_id)
         _update(job_id, status="failed", error="The analysis failed unexpectedly. Please try again or contact the administrator.")
+        record_failed_usage(user_id, plan, exc)
         discard_upload(upload_id)
     finally:
         plan.api_key = None  # drop the decrypted own key from memory

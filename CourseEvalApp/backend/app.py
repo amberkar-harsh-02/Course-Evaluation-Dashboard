@@ -27,6 +27,7 @@ from keyvault import KEY_HINTS, KeyVaultError, encrypt_key, is_valid_key
 from models import CreditMode, Report, Role, Status, Upload, UsageLog, User
 from security import (
     as_utc,
+    check_password_strength,
     create_access_token,
     get_current_user,
     hash_password,
@@ -37,8 +38,9 @@ from security import (
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 logger = logging.getLogger("courseeval")
 
-if not config.JWT_SECRET_KEY:
-    raise RuntimeError("JWT_SECRET_KEY is missing. Copy .env.example to .env and set a long random value.")
+if len(config.JWT_SECRET_KEY) < config.MIN_JWT_SECRET_CHARS:
+    raise RuntimeError(f"JWT_SECRET_KEY is missing or shorter than {config.MIN_JWT_SECRET_CHARS} characters. "
+                       "Set a long random value in .env, for example: python -c \"import secrets; print(secrets.token_urlsafe(48))\"")
 
 
 @asynccontextmanager
@@ -47,7 +49,10 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="Course Eval App", lifespan=lifespan)
+app = FastAPI(title="Course Eval App", lifespan=lifespan,
+              docs_url="/docs" if config.API_DOCS else None,
+              redoc_url="/redoc" if config.API_DOCS else None,
+              openapi_url="/openapi.json" if config.API_DOCS else None)
 app.add_middleware(BodyLimitMiddleware)  # added first so CORS wraps its refusals
 app.add_middleware(
     CORSMiddleware,
@@ -59,14 +64,6 @@ app.add_middleware(
 
 
 # --- Schemas -----------------------------------------------------------------------
-def check_password_strength(value: str) -> str:
-    if len(value) < config.MIN_PASSWORD_LENGTH:
-        raise ValueError(f"Password must be at least {config.MIN_PASSWORD_LENGTH} characters")
-    if value.isdigit() or value.isalpha():
-        raise ValueError("Password must mix letters with numbers or symbols")
-    return value
-
-
 class RegisterRequest(BaseModel):
     email: EmailStr
     name: str = Field(min_length=2, max_length=200)
