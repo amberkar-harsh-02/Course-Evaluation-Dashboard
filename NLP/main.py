@@ -409,13 +409,14 @@ def _request_llm(prompt: str, model_choice: str, temperature: float, timeout: in
                 "model": settings.OLLAMA_MODEL,
                 "prompt": prompt,
                 "stream": False,
+                "think": settings.ollama_think(settings.OLLAMA_MODEL),
                 "options": {"temperature": temperature},
             }
             if schema is not None:
                 body["format"] = schema
             elif json_mode:
                 body["format"] = "json"
-            response = requests.post(settings.OLLAMA_URL, json=body, timeout=timeout)
+            response = requests.post(settings.OLLAMA_URL, json=body, timeout=max(timeout, settings.OLLAMA_TIMEOUT))
             response.raise_for_status()
             data = response.json()
             _record_usage("local", data.get("prompt_eval_count"), 0, data.get("eval_count"))

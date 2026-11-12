@@ -279,7 +279,7 @@ export default function NewAnalysis() {
             <label className="label" htmlFor="model">Model</label>
             <select id="model" className="input" value={model} onChange={(e) => setModel(e.target.value)} disabled={running}>
               <option value="openai">OpenAI (lab credit)</option>
-              <option value="local">Local model on the lab Mac Studio (campus network only)</option>
+              <option value="local">Local model on the lab Mac Studio (admin only)</option>
             </select>
           </div>
         )}

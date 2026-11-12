@@ -137,3 +137,38 @@ def test_catalog_lists_three_providers_with_one_default_each():
     for provider in entries:
         assert sum(m["default"] for m in provider["models"]) == 1
     assert model_catalog.default_model("openai")["model_id"] == settings.OPENAI_MODEL
+
+
+def test_local_requests_turn_thinking_off_send_the_schema_and_wait_longer(monkeypatch):
+    import main
+    import settings
+    sent = {}
+
+    class Reply:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"response": '{"ok": 1}', "prompt_eval_count": 10, "eval_count": 2}
+
+    def post(url, json=None, timeout=None, **kwargs):
+        sent.update(url=url, body=json, timeout=timeout)
+        return Reply()
+
+    monkeypatch.setattr(main.requests, "post", post)
+    monkeypatch.setattr(settings, "LLM_CACHE", False)
+    monkeypatch.setattr(settings, "OLLAMA_MODEL", "qwen35b:latest")
+    monkeypatch.setattr(settings, "OLLAMA_THINK", "off")
+    schema = {"type": "object", "properties": {"ok": {"type": "integer"}}}
+    main.call_llm("prompt", model_choice="local", schema=schema)
+    assert sent["body"]["think"] is False and sent["body"]["format"] == schema
+    assert sent["timeout"] >= settings.OLLAMA_TIMEOUT
+    assert sent["url"] == settings.OLLAMA_URL
+
+
+def test_gpt_oss_cannot_turn_thinking_off_so_it_uses_low(monkeypatch):
+    import settings
+    monkeypatch.setattr(settings, "OLLAMA_THINK", "off")
+    assert settings.ollama_think("gpt-oss:120b") == "low"
+    monkeypatch.setattr(settings, "OLLAMA_THINK", "medium")
+    assert settings.ollama_think("qwen35b:latest") == "medium"
