@@ -20,7 +20,7 @@ check_private "$DIST" d
 check_private "$NEW_CADDYFILE" f
 if [ -n "$(find "$DIST" -type l)" ]; then echo "refusing $DIST: it contains links"; exit 1; fi
 
-SITE=/var/www/secotterlab.org/course-eval-app
+SITE=${SITE_DIR:-/var/www/secotterlab.org/course-eval-app}  # the Droplet uses SITE_DIR=/var/www/course-eval-app
 STAMP=$(date +%Y%m%d-%H%M%S)
 mkdir -p "$SITE"
 rm -rf "${SITE:?}"/*

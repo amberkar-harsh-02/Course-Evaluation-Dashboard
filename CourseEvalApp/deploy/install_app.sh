@@ -58,12 +58,22 @@ touch "$APP/.code-owned-by-root"
 
 # 4. Config files with fresh secrets (only created once; never overwritten). Owned by root, readable by the service.
 BACKEND_ENV="$APP/CourseEvalApp/backend/.env"
+# Database: a managed database (DigitalOcean) when /etc/courseeval/database_url exists (root-only, a libpq URL
+# "postgresql://user:pass@host:port/db?sslmode=require"); otherwise the local Postgres made by setup_db.sh.
+# The backup job reads the same connection from /etc/courseeval/pg_service.conf (root-only), so the password never
+# appears on a command line.
+DB_URL_FILE=/etc/courseeval/database_url
 if [ ! -f "$BACKEND_ENV" ]; then
-  DBPASS=$(sudo -u courseeval cat "$DATA/.dbpass")  # read as the service account: root never follows its files
+  if [ -f "$DB_URL_FILE" ]; then
+    DATABASE_URL="postgresql+psycopg2://$(sed 's#^postgres\(ql\)\?://##' "$DB_URL_FILE")"
+  else
+    DBPASS=$(sudo -u courseeval cat "$DATA/.dbpass")  # read as the service account: root never follows its files
+    DATABASE_URL="postgresql+psycopg2://courseeval:${DBPASS}@localhost:5432/courseeval"
+  fi
   JWT=$("$APP/venv/bin/python" -c "import secrets; print(secrets.token_urlsafe(48))")
   FERNET=$("$APP/venv/bin/python" -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())")
   (umask 077; cat > "$BACKEND_ENV" <<EOF
-DATABASE_URL=postgresql+psycopg2://courseeval:${DBPASS}@localhost:5432/courseeval
+DATABASE_URL=${DATABASE_URL}
 JWT_SECRET_KEY=${JWT}
 KEY_ENCRYPTION_SECRET=${FERNET}
 OCR_URL=http://127.0.0.1:8020/api/extract-text
@@ -71,7 +81,7 @@ NLP_DIR=${APP}/NLP
 STORAGE_DIR=${DATA}/storage
 API_HOST=127.0.0.1
 API_PORT=8010
-ALLOWED_ORIGINS=https://secotterlab.org
+ALLOWED_ORIGINS=${APP_ORIGIN:-https://secotterlab.org}
 DEFAULT_YEARLY_CAP_USD=20
 TOTAL_CREDIT_BUDGET_USD=0
 CREDIT_YEAR_START=01-01
@@ -118,8 +128,8 @@ EOF
 cat > /etc/systemd/system/courseeval-api.service <<EOF
 [Unit]
 Description=Course Eval - merged app API (accounts, analyses, reports)
-After=network.target postgresql.service courseeval-ocr.service
-Wants=postgresql.service courseeval-ocr.service
+After=network-online.target postgresql.service courseeval-ocr.service
+Wants=network-online.target courseeval-ocr.service
 
 [Service]
 User=courseeval
@@ -138,11 +148,18 @@ UMask=0077
 WantedBy=multi-user.target
 EOF
 
-# 6. Nightly database backup at 03:15, keep 14 days
-cat > /etc/cron.d/courseeval-backup <<EOF
+# 6. Nightly database backup at 03:15, keep 14 days (a managed database also keeps the provider's own backups)
+if [ -f "$DB_URL_FILE" ]; then
+  cat > /etc/cron.d/courseeval-backup <<EOF
+15 3 * * * root PGSERVICEFILE=/etc/courseeval/pg_service.conf pg_dump -Fc "service=courseeval" > /var/backups/courseeval/courseeval-\$(date +\%F).dump && find /var/backups/courseeval -name '*.dump' -mtime +14 -delete
+EOF
+  chown root:root /var/backups/courseeval
+else
+  cat > /etc/cron.d/courseeval-backup <<EOF
 15 3 * * * postgres pg_dump -Fc courseeval > /var/backups/courseeval/courseeval-\$(date +\%F).dump && find /var/backups/courseeval -name '*.dump' -mtime +14 -delete
 EOF
-chown postgres:postgres /var/backups/courseeval
+  chown postgres:postgres /var/backups/courseeval
+fi
 chmod 700 /var/backups/courseeval
 
 systemctl daemon-reload
