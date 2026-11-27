@@ -38,12 +38,12 @@ def fake_hosts(monkeypatch):
         if behaviour["status"] != 200:
             return FakeResponse(behaviour["status"], {"error": behaviour["error"]})
         if "anthropic.com" in url:
-            text = json["messages"][0]["content"]
+            text = (json.get("system") or "") + json["messages"][0]["content"]
             content = ANALYSIS_JSON if _is_analysis(text) else "Comments praise clear explanations."
             return FakeResponse(200, {"content": [{"type": "text", "text": content}],
                                       "usage": {"input_tokens": 200, "cache_read_input_tokens": 800, "output_tokens": 100}})
         if "generativelanguage" in url:
-            text = json["contents"][0]["parts"][0]["text"]
+            text = "".join(p["text"] for p in (json.get("systemInstruction") or {}).get("parts", [])) + json["contents"][0]["parts"][0]["text"]
             content = ANALYSIS_JSON if _is_analysis(text) else "Comments praise clear explanations."
             return FakeResponse(200, {"candidates": [{"content": {"parts": [{"text": "thinking", "thought": True}, {"text": content}]}}],
                                       "usageMetadata": {"promptTokenCount": 1000, "cachedContentTokenCount": 0,

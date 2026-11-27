@@ -63,7 +63,7 @@ ALLOWED_ORIGINS = [o.strip() for o in _env("ALLOWED_ORIGINS", "http://localhost:
 API_KEY = _env("NLP_API_KEY", "")
 
 # Bump whenever prompts or scoring rules change, so reports can be compared fairly
-PROMPT_VERSION = "2026-10-08.4"
+PROMPT_VERSION = "2026-11-27.1"  # prompt-injection guard rails
 
 MODEL_IDS = {
     "local": OLLAMA_MODEL,

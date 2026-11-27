@@ -30,11 +30,14 @@ class FakeLLM:
         self.calls = []
         self.schemas = []
 
-    def __call__(self, prompt, model_choice="local", temperature=0.1, timeout=90, max_retries=0, schema=None, json_mode=True):
+    def __call__(self, prompt, model_choice="local", temperature=0.1, timeout=90, max_retries=0, schema=None, json_mode=True, system=None):
         self.calls.append(prompt)
         self.schemas.append(schema)
-        feedback = re.search(r'FEEDBACK:\s*"""(.*?)"""', prompt, re.S)
+        self.systems = getattr(self, "systems", []) + [system]
+        full = (system or "") + "\n" + prompt  # instructions are in the system message, the comment in the prompt
+        feedback = re.search(r'<student_comment id="[0-9a-f]+">\n(.*?)\n</student_comment', prompt, re.S)
         text = feedback.group(1).lower() if feedback else ""
+        prompt = full
 
         if "analyzing one course-evaluation comment" in prompt:
             if "boom-classify" in text or "boom-score" in text:
@@ -69,8 +72,9 @@ class FakeLLM:
                 return json.dumps({"topic_supported": False, "sentiment": None, "score": None, "confidence": 0.9})
             confidence = 0.1 if "lowconf" in text else 0.9
             score = 2 if "TOPIC: Pace" in prompt else 5
+            quote = "fast" if "TOPIC: Pace" in prompt else ("clear" if "clear" in text else text[:12])
             return json.dumps({"topic_supported": True, "sentiment": "x", "score": score, "confidence": confidence,
-                               "evidence_quote": "q", "reasoning": "r"})
+                               "evidence_quote": quote, "reasoning": "r"})
         return "Comments mention the topic."
 
 

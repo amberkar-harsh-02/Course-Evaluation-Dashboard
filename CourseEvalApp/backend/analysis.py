@@ -275,19 +275,21 @@ def _run(job_id: str, user_id: int, upload_id: int, plan: credits.RunPlan, cours
             credits.record_usage(db, user, report_data.get("metadata", {}).get("usage", {}), plan, report_id=report.id)
             _update(job_id, status="complete", stage="done", report_id=report.id)
             logger.info("Job %s finished: report %s for user %s", job_id, report.id, user_id)
+    # On failure: count what was spent and remove the upload first, then report "failed", so whoever sees the
+    # failed status also sees the clean-up done.
     except AnalysisError as exc:
-        _update(job_id, status="failed", error=str(exc))
         record_failed_usage(user_id, plan, exc)
         discard_upload(upload_id)
+        _update(job_id, status="failed", error=str(exc))
     except requests.RequestException as exc:
         logger.exception("OCR server problem in job %s", job_id)
-        _update(job_id, status="failed", error=f"The text-extraction server could not be reached ({exc.__class__.__name__}).")
         record_failed_usage(user_id, plan, exc)
         discard_upload(upload_id)
+        _update(job_id, status="failed", error=f"The text-extraction server could not be reached ({exc.__class__.__name__}).")
     except Exception as exc:
         logger.exception("Job %s failed", job_id)
-        _update(job_id, status="failed", error="The analysis failed unexpectedly. Please try again or contact the administrator.")
         record_failed_usage(user_id, plan, exc)
         discard_upload(upload_id)
+        _update(job_id, status="failed", error="The analysis failed unexpectedly. Please try again or contact the administrator.")
     finally:
         plan.api_key = None  # drop the decrypted own key from memory

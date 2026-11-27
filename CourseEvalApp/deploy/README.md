@@ -39,7 +39,7 @@ ssh -i $KEY $H "mkdir -p -m 700 ~/$D && chmod 700 ~/$D"
 
 # Backend + pipeline + OCR code
 TMP=$(mktemp -d)
-tar -czf $TMP/courseeval-code.tar.gz OCR/main.py OCR/extractors.py OCR/train_model.py OCR/requirements.txt   NLP/main.py NLP/data.py NLP/settings.py NLP/llm_cache.py NLP/llm_context.py NLP/model_catalog.py NLP/requirements.txt   NLP/HUMAN_CATEGORIZED_OUTPUT.csv NLP/HUMAN_SENTIMENT_BASELINE.csv   CourseEvalApp/backend/*.py CourseEvalApp/backend/requirements.txt
+tar -czf $TMP/courseeval-code.tar.gz OCR/main.py OCR/extractors.py OCR/train_model.py OCR/requirements.txt   NLP/main.py NLP/data.py NLP/settings.py NLP/llm_cache.py NLP/llm_context.py NLP/model_catalog.py NLP/guardrails.py NLP/requirements.txt   NLP/HUMAN_CATEGORIZED_OUTPUT.csv NLP/HUMAN_SENTIMENT_BASELINE.csv   CourseEvalApp/backend/*.py CourseEvalApp/backend/requirements.txt
 scp -i $KEY $TMP/courseeval-code.tar.gz CourseEvalApp/deploy/install_app.sh $H:$D/
 ssh -i $KEY $H "sudo bash ~/$D/install_app.sh"
 rm -rf $TMP
