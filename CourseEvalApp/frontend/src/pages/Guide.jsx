@@ -38,6 +38,30 @@ const STEPS = [
     alt: 'The New analysis page with a file chosen and the course and term filled in',
   },
   {
+    id: 'credits',
+    title: 'Check what pays for the analysis',
+    body: (
+      <>
+        <p>The analysis uses an AI model, which costs a little for each file. The chip at the top of the sidebar always shows what pays for your next analysis: <strong className="font-medium text-ink">Lab credit</strong> with the amount you have left this year, or <strong className="font-medium text-ink">Your key</strong> when you use your own API key. The same line appears right above <strong className="font-medium text-ink">Start analysis</strong>.</p>
+        <p>Lab credit comes with a yearly limit, $30 unless the administrator set another amount; a typical file uses about $5. If you have added your own key, select the chip to switch between lab credit and your key at any time. Your own key never uses lab credit.</p>
+      </>
+    ),
+    shot: 'credits',
+    alt: 'The credits chip in the sidebar, opened to show the amount left and the switch',
+  },
+  {
+    id: 'own-key',
+    title: 'Use your own API key (optional)',
+    body: (
+      <>
+        <p>On <Link to="/account" className="link">Account</Link>, choose an AI provider (OpenAI, Anthropic or Google Gemini) and one of its models, paste an API key from that provider, and give it a nickname if you like, such as &ldquo;Work OpenAI&rdquo;. The nickname is what the credits chip shows.</p>
+        <p>The key is stored encrypted and is never shown again; only its last four characters are displayed. Usage is billed by the provider to your own account. You can change the model, rename the key or remove it on the same page.</p>
+      </>
+    ),
+    shot: 'account-key',
+    alt: 'The Account page with a saved key, its nickname and the model choice',
+  },
+  {
     id: 'overview',
     title: 'Read the overview',
     body: (
@@ -112,29 +136,29 @@ export default function Guide() {
       <header>
         <h1 className="page-title">{welcome ? `Welcome, ${user?.name || 'professor'}` : 'Guide'}</h1>
         <p className="page-subtitle">
-          How to upload a course evaluation, read the results, and compare terms. You can come back to this page any time from Guide in the sidebar.
+          How to use CourseLens: upload a course evaluation, see what pays for it, read the results, and compare terms. You can come back to this page any time from Guide in the sidebar.
         </p>
       </header>
 
       <nav aria-label="On this page" className="mt-6 rounded-md border border-line bg-paper px-5 py-4">
         <p className="text-sm font-medium text-ink">On this page</p>
         <ol className="mt-2 gap-x-8 space-y-1 text-sm sm:columns-2 [&>li]:break-inside-avoid">
-          <li><a href="#about" className="link font-normal">What this site does</a></li>
+          <li><a href="#about" className="link font-normal">What CourseLens does</a></li>
           {STEPS.map((s, i) => <li key={s.id}><a href={`#${s.id}`} className="link font-normal">{i + 1}. {s.title}</a></li>)}
           <li><a href="#feedback" className="link font-normal">Tell us what you think</a></li>
         </ol>
       </nav>
 
       <section id="about" className="mt-10 scroll-mt-6">
-        <h2 className="section-title">What this site does</h2>
+        <h2 className="section-title">What CourseLens does</h2>
         <div className="mt-3 max-w-[68ch] space-y-3 leading-relaxed text-ink-soft">
           <p>
-            This site reads the written comments from your course evaluations and turns them into a report you can navigate.
+            CourseLens reads the written comments from your course evaluations and turns them into a report you can navigate.
             Instead of scrolling through hundreds of loose comments at the end of a term, you see what each comment is about,
             how positive or negative it is, and a short written takeaway for every teaching topic, along with a note when a
             topic has too few comments to rely on.
           </p>
-          <p>Your reports are private. Only you can open them.</p>
+          <p>Your reports are private. Only you can open them, not even the administrators.</p>
           <p>
             The analysis description explains how comments are sorted and scored, and how to interpret the results.
           </p>
@@ -163,7 +187,7 @@ export default function Guide() {
       <section id="feedback" className="card mt-14 scroll-mt-6">
         <h2 className="section-title">Tell us what you think</h2>
         <p className="mt-2 max-w-[64ch] leading-relaxed text-ink-soft">
-          This site is part of a research project. A short survey about the analysis results and this tool helps us judge the
+          CourseLens is part of a research project. A short survey about the analysis results and this tool helps us judge the
           quality of the analysis and improve the site for future use.
         </p>
         <a href={SURVEY} target="_blank" rel="noopener noreferrer" className="btn-secondary mt-4">Take the evaluation survey</a>

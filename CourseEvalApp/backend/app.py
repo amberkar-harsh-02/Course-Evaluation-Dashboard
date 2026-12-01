@@ -20,7 +20,7 @@ import config
 from database import get_db, init_db
 import analysis
 from compare import build_comparison, summarize_report
-from credits import credit_status, lab_spend_this_year, credit_year_start, plan_run
+from credits import can_switch_funding, credit_status, effective_cap, lab_spend_this_year, credit_year_start, plan_run
 from limits import BodyLimitMiddleware
 import model_options
 from keyvault import KEY_HINTS, KeyVaultError, encrypt_key, is_valid_key
@@ -49,7 +49,7 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="Course Eval App", lifespan=lifespan,
+app = FastAPI(title="CourseLens API", lifespan=lifespan,
               docs_url="/docs" if config.API_DOCS else None,
               redoc_url="/redoc" if config.API_DOCS else None,
               openapi_url="/openapi.json" if config.API_DOCS else None)
@@ -108,7 +108,7 @@ class UserOut(BaseModel):
         return cls(
             id=user.id, email=user.email, name=user.name, department=user.department, role=user.role,
             status=user.status, created_at=user.created_at, reviewed_at=user.reviewed_at,
-            last_login_at=user.last_login_at, guide_seen_at=user.guide_seen_at, credit_mode=user.credit_mode, yearly_cap_usd=user.yearly_cap_usd,
+            last_login_at=user.last_login_at, guide_seen_at=user.guide_seen_at, credit_mode=user.credit_mode, yearly_cap_usd=effective_cap(user),
             has_own_key=bool(user.encrypted_api_key), api_key_last4=user.api_key_last4,
             api_provider=(user.api_provider or "openai") if user.encrypted_api_key else None,
         )
@@ -129,6 +129,19 @@ class ApiKeyRequest(BaseModel):
     api_key: str = Field(max_length=300)
     provider: str = Field(default="openai", max_length=20)
     model: str | None = Field(default=None, max_length=100)
+    name: str | None = Field(default=None, max_length=60)  # optional nickname, e.g. "Work OpenAI"
+
+
+class ApiKeyNameRequest(BaseModel):
+    name: str | None = Field(default=None, max_length=60)
+
+
+class FundingRequest(BaseModel):
+    use: str = Field(pattern="^(lab|own)$")
+
+
+def _clean_key_name(name: str | None) -> str | None:
+    return " ".join((name or "").split())[:60] or None
 
 
 class ApiModelRequest(BaseModel):
@@ -289,6 +302,7 @@ def save_api_key(req: ApiKeyRequest, user: User = Depends(get_current_user), db:
     user.api_key_last4 = key[-4:]
     user.api_provider = req.provider
     user.api_model = model["model_id"]
+    user.api_key_name = _clean_key_name(req.name)
     db.commit()
     logger.info("User %s saved an own %s API key", user.id, req.provider)
     return credit_status(db, user)
@@ -310,12 +324,36 @@ def change_api_model(req: ApiModelRequest, user: User = Depends(get_current_user
     return credit_status(db, user)
 
 
+@app.put("/api/me/api-key-name")
+def rename_api_key(req: ApiKeyNameRequest, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Give the saved key a nickname (or clear it) without entering the key again."""
+    if not user.encrypted_api_key:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Add an API key first")
+    user.api_key_name = _clean_key_name(req.name)
+    db.commit()
+    return credit_status(db, user)
+
+
+@app.put("/api/me/funding")
+def choose_funding(req: FundingRequest, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Choose whether lab credit or the professor's own key pays for their analyses."""
+    if not can_switch_funding(user):
+        detail = ("Add your own API key on the Account page first" if not user.encrypted_api_key
+                  else "Your account is set to use your own API key. Ask the administrator about lab credit.")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=detail)
+    user.prefer_own_key = req.use == "own"
+    db.commit()
+    return credit_status(db, user)
+
+
 @app.delete("/api/me/api-key")
 def delete_api_key(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     user.encrypted_api_key = None
     user.api_key_last4 = None
     user.api_provider = None
     user.api_model = None
+    user.api_key_name = None
+    user.prefer_own_key = False
     db.commit()
     return credit_status(db, user)
 
@@ -406,7 +444,7 @@ def set_credits(user_id: int, req: CreditUpdate, admin: User = Depends(require_a
     user = _target(db, user_id)
     user.credit_mode = req.credit_mode
     if req.credit_mode == CreditMode.OUR_KEY_CAPPED:
-        user.yearly_cap_usd = req.yearly_cap_usd if req.yearly_cap_usd is not None else config.DEFAULT_YEARLY_CAP_USD
+        user.yearly_cap_usd = req.yearly_cap_usd  # empty = follow the default cap
     db.commit()
     logger.info("Admin %s set credits for user %s: %s %s", admin.id, user.id, user.credit_mode, user.yearly_cap_usd)
     return {"user": UserOut.of(user), "credits": credit_status(db, user)}
@@ -430,7 +468,7 @@ def usage_overview(admin: User = Depends(require_admin), db: Session = Depends(g
         "user_id": user_id,
         "email": users[user_id].email if user_id in users else None,
         "credit_mode": users[user_id].credit_mode if user_id in users else None,
-        "yearly_cap_usd": users[user_id].yearly_cap_usd if user_id in users else None,
+        "yearly_cap_usd": effective_cap(users[user_id]) if user_id in users else None,
         "runs": runs,
         "lab_cost_usd": round(float(cost), 4),
         "input_tokens": int(tokens_in),

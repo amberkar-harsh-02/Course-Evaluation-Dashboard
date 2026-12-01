@@ -49,5 +49,5 @@ Start-Process powershell -ArgumentList '-NoExit', '-Command', "`$host.UI.RawUI.W
 
 # 3. Open the website once it is up
 Start-Sleep -Seconds 6
-Start-Process 'http://localhost:5173/course-eval-app/'
+Start-Process 'http://localhost:5173/courselens/'
 Write-Host 'Sign in with the local admin account, then on New analysis choose "Local model on the lab Mac Studio".'

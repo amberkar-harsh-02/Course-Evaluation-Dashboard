@@ -45,7 +45,9 @@ ssh -i $KEY $H "sudo bash ~/$D/install_app.sh"
 rm -rf $TMP
 
 # Website
-(cd CourseEvalApp/frontend && npm run build)
+# The site is CourseLens at /courselens/ (otterlearning.org/courselens). Until the switch-over, the old lab server
+# still serves /course-eval-app/, so build for that path there (no leading slash: Git Bash rewrites it):
+(cd CourseEvalApp/frontend && VITE_BASE=course-eval-app npm run build)
 ssh -i $KEY $H "rm -rf ~/$D/course-eval-app-dist && mkdir -m 755 ~/$D/course-eval-app-dist && sudo cat /etc/caddy/Caddyfile > ~/$D/Caddyfile.new"
 scp -i $KEY -r CourseEvalApp/frontend/dist/. $H:$D/course-eval-app-dist/
 scp -i $KEY CourseEvalApp/deploy/apply_caddy.sh $H:$D/

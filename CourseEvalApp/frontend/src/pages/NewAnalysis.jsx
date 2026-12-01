@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import PropTypes from 'prop-types';
 import { api, formatMoney } from '../api';
 import { useAuth } from '../auth';
+import { useCredits } from '../credits';
 
 const FORMATS = [
   { label: 'PDF', ext: ['pdf'] },
@@ -168,6 +169,48 @@ function Progress({ job }) {
 
 Progress.propTypes = { job: PropTypes.object.isRequired };
 
+/** One line above Start: what this analysis will use, with a switch when the professor may choose. */
+function FundingLine({ credits, model, onSwitch, disabled }) {
+  if (!credits) return null;
+  if (model === 'local') {
+    return <p className="text-sm text-ink-soft">This analysis will use the <strong className="text-ink">local model</strong> on the lab Mac Studio (free).</p>;
+  }
+  const own = credits.funding === 'own';
+  let text;
+  if (own && !credits.has_own_key) {
+    text = <>Your account uses your own API key. Add one on the Account page first.</>;
+  } else if (own) {
+    text = (
+      <>This analysis will use <strong className="text-ink">{credits.api_key_name ? `“${credits.api_key_name}”` : `your ${credits.api_provider_name} key`}</strong>
+        {' '}({credits.api_provider_name} · {credits.api_model_label}).</>
+    );
+  } else if (credits.remaining_usd !== null && credits.remaining_usd !== undefined) {
+    text = (
+      <>This analysis will use <strong className="text-ink">lab credit</strong>: {formatMoney(credits.remaining_usd)} of {formatMoney(credits.yearly_cap_usd)} left
+        this year. A typical file uses about $5.</>
+    );
+  } else {
+    text = <>This analysis will use <strong className="text-ink">lab credit</strong>.</>;
+  }
+  return (
+    <p className="text-sm text-ink-soft">
+      {text}
+      {credits.can_switch && (
+        <button type="button" className="link ml-2 disabled:opacity-50" disabled={disabled} onClick={() => onSwitch(own ? 'lab' : 'own')}>
+          {own ? 'Use lab credit instead' : `Use ${credits.api_key_name ? `“${credits.api_key_name}”` : 'your key'} instead`}
+        </button>
+      )}
+    </p>
+  );
+}
+
+FundingLine.propTypes = {
+  credits: PropTypes.object,
+  model: PropTypes.string.isRequired,
+  onSwitch: PropTypes.func.isRequired,
+  disabled: PropTypes.bool,
+};
+
 export default function NewAnalysis() {
   const { isAdmin } = useAuth();
   const navigate = useNavigate();
@@ -177,11 +220,14 @@ export default function NewAnalysis() {
   const [courseFromFile, setCourseFromFile] = useState(true);
   const [term, setTerm] = useState('');
   const [model, setModel] = useState('openai');
-  const [credits, setCredits] = useState(null);
+  const { credits, refresh: refreshCredits, switchFunding } = useCredits();
   const [job, setJob] = useState(null);
   const [error, setError] = useState('');
 
-  useEffect(() => { api('/me/credits').then(setCredits).catch(() => {}); }, []);
+  // The credit left changes once a run finishes
+  useEffect(() => {
+    if (job && ['complete', 'failed'].includes(job.status)) refreshCredits();
+  }, [job?.status, refreshCredits]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Poll the running job until it finishes
   useEffect(() => {
@@ -233,24 +279,12 @@ export default function NewAnalysis() {
   };
 
   const running = Boolean(job) && !['complete', 'failed'].includes(job.status);
-  const needsKey = credits?.credit_mode === 'own_key' && !credits.has_own_key;
+  const needsKey = credits?.funding === 'own' && !credits.has_own_key;
 
   return (
     <div className="page max-w-3xl">
       <h1 className="page-title">New analysis</h1>
       <p className="page-subtitle">Upload one course evaluation export. The comments are read, sorted into teaching topics and scored.</p>
-
-      {credits && (
-        <div className="notice-info mt-6">
-          {credits.credit_mode === 'own_key' && (credits.has_own_key
-            ? <>This analysis will use <strong>your own {credits.api_provider_name} key</strong> (ending {credits.api_key_last4}) with <strong>{credits.api_model_label}</strong>.</>
-            : <>Your plan uses your own API key. Add one in your account first.</>)}
-          {credits.credit_mode === 'our_key_unlimited' && <>This analysis uses the lab&apos;s AI credit.</>}
-          {credits.credit_mode === 'our_key_capped' && (
-            <>AI credit left this year: <strong>{formatMoney(credits.remaining_usd)}</strong> of {formatMoney(credits.yearly_cap_usd)}. A typical file uses a few cents to about a dollar.</>
-          )}
-        </div>
-      )}
 
       <form onSubmit={start} className="card mt-6 space-y-6">
         {error && <p className="notice-error animate-fade-in">{error}</p>}
@@ -284,10 +318,13 @@ export default function NewAnalysis() {
           </div>
         )}
 
-        <div className="flex flex-wrap items-center gap-3 border-t border-line-soft pt-5">
+        <div className="border-t border-line-soft pt-5">
+          <FundingLine credits={credits} model={model} onSwitch={switchFunding} disabled={running} />
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
           <button className="btn-primary" disabled={!file || running || needsKey}>{running ? 'Analyzing…' : 'Start analysis'}</button>
           {needsKey ? (
-            <Link to="/account" className="link text-sm">Add your OpenAI key first</Link>
+            <Link to="/account" className="link text-sm">Add your API key first</Link>
           ) : !file && <span className="text-sm text-ink-muted">Choose a file to start.</span>}
         </div>
       </form>

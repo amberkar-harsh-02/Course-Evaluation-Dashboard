@@ -1,17 +1,18 @@
-# Caddy config for the Course Eval Droplet (DigitalOcean).
+# Caddy config for the CourseLens Droplet (DigitalOcean), served at https://otterlearning.org/courselens/
 # The site address comes from the COURSEEVAL_SITE environment variable of the caddy service; without it the site is
-# served only on this machine (http://127.0.0.1:8080), for testing through an SSH tunnel before the domain is set.
-# When the domain is ready: set COURSEEVAL_SITE=courseeval.example.org (see README) and Caddy gets HTTPS by itself.
+# served only on this machine (http://127.0.0.1:8080), for testing through an SSH tunnel before the domain is live.
+# Switch-over: set COURSEEVAL_SITE=otterlearning.org (see README) and Caddy gets the HTTPS certificates by itself.
 
 {$COURSEEVAL_SITE:http://127.0.0.1:8080} {
 	encode gzip
 
-	redir / /course-eval-app/
-	redir /course-eval-app /course-eval-app/
+	# The bare domain shows CourseLens until other otterlearning.org projects exist
+	redir / /courselens/
+	redir /courselens /courselens/
 
 	# App server: requests up to 27 MB (uploads are limited to 25 MB by the app as well)
-	handle /course-eval-app/api/* {
-		uri strip_prefix /course-eval-app
+	handle /courselens/api/* {
+		uri strip_prefix /courselens
 		header X-Content-Type-Options nosniff
 		request_body {
 			max_size 27MB
@@ -20,7 +21,7 @@
 	}
 
 	# Website
-	handle_path /course-eval-app/* {
+	handle_path /courselens/* {
 		header {
 			Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 			X-Content-Type-Options nosniff
@@ -36,4 +37,9 @@
 	handle {
 		respond "Not found" 404
 	}
+}
+
+# www.otterlearning.org -> otterlearning.org (only once the domain is live; COURSEEVAL_WWW is unset before that)
+{$COURSEEVAL_WWW:http://127.0.0.1:8081} {
+	redir https://{$COURSEEVAL_SITE:127.0.0.1:8080}{uri} permanent
 }

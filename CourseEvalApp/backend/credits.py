@@ -5,6 +5,8 @@ Credit modes (set per professor by the admin):
 - our_key_unlimited: lab OpenAI key, no personal limit
 - own_key:           the professor's own key for OpenAI, Anthropic or Google Gemini, with a model they choose;
                      their usage never counts against lab credit
+A professor in a lab-credit mode who has also saved a key chooses which one pays (prefer_own_key); in own_key mode
+the key always pays. Switching to lab credit never bypasses the cap or the lab budget: they are checked every run.
 The local Mac Studio model is free but admin-only.
 
 Phase 3's analysis endpoint calls `plan_run()` before a run and `record_usage()` after it.
@@ -48,18 +50,40 @@ def allowed_models(user: User) -> list[str]:
     return [MODEL_OPENAI, MODEL_LOCAL] if user.role == Role.ADMIN else [MODEL_OPENAI]
 
 
+def effective_cap(user: User) -> float | None:
+    """The yearly limit that applies: the professor's custom one, else the current default (None when not capped)."""
+    if user.credit_mode != CreditMode.OUR_KEY_CAPPED:
+        return None
+    return user.yearly_cap_usd if user.yearly_cap_usd is not None else config.DEFAULT_YEARLY_CAP_USD
+
+
+def can_switch_funding(user: User) -> bool:
+    """May choose between lab credit and their own key: has a key, and is not limited to own-key use."""
+    return bool(user.encrypted_api_key) and user.credit_mode != CreditMode.OWN_KEY
+
+
+def effective_funding(user: User) -> str:
+    """'own' when the professor's own key pays for the next analysis, else 'lab'."""
+    if user.credit_mode == CreditMode.OWN_KEY:
+        return "own"
+    return "own" if can_switch_funding(user) and user.prefer_own_key else "lab"
+
+
 def credit_status(db: Session, user: User) -> dict:
     spent = lab_spend_this_year(db, user)
-    capped = user.credit_mode == CreditMode.OUR_KEY_CAPPED
-    cap = user.yearly_cap_usd if capped else None
+    cap = effective_cap(user)
     return {
         "credit_mode": user.credit_mode,
         "yearly_cap_usd": cap,
+        "cap_is_default": cap is not None and user.yearly_cap_usd is None,
         "spent_this_year_usd": spent,
-        "remaining_usd": round(max(0.0, (cap or 0.0) - spent), 4) if capped and cap is not None else None,
+        "remaining_usd": round(max(0.0, cap - spent), 4) if cap is not None else None,
         "credit_year_start": credit_year_start().date().isoformat(),
+        "funding": effective_funding(user),
+        "can_switch": can_switch_funding(user),
         "has_own_key": bool(user.encrypted_api_key),
         "api_key_last4": user.api_key_last4,
+        "api_key_name": user.api_key_name if user.encrypted_api_key else None,
         **own_key_choice(user),
         "allowed_models": allowed_models(user),
     }
@@ -95,7 +119,7 @@ def plan_run(db: Session, user: User, model_choice: str) -> RunPlan:
             raise _refuse(status.HTTP_403_FORBIDDEN, "The local model is only available to administrators")
         return RunPlan(MODEL_LOCAL, None, False)
 
-    if user.credit_mode == CreditMode.OWN_KEY:
+    if effective_funding(user) == "own":
         if not user.encrypted_api_key:
             raise _refuse(status.HTTP_400_BAD_REQUEST, "Add your AI provider and API key in your account settings first")
         provider, model = model_options.resolve(user.api_provider, user.api_model)
@@ -122,7 +146,7 @@ def check_lab_credit(db: Session, user: User) -> None:
     if config.TOTAL_CREDIT_BUDGET_USD > 0 and lab_spend_this_year(db) >= config.TOTAL_CREDIT_BUDGET_USD:
         raise _refuse(status.HTTP_402_PAYMENT_REQUIRED, "The shared AI credit for this year is used up. Please contact the administrator.")
     if user.credit_mode == CreditMode.OUR_KEY_CAPPED:
-        cap = user.yearly_cap_usd if user.yearly_cap_usd is not None else config.DEFAULT_YEARLY_CAP_USD
+        cap = effective_cap(user)
         if lab_spend_this_year(db, user) >= cap:
             raise _refuse(status.HTTP_402_PAYMENT_REQUIRED,
                           f"You have used your ${cap:.2f} AI credit for this year. Please contact the administrator.")

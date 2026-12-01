@@ -4,6 +4,8 @@ import { useAuth } from '../auth';
 import { ThemeToggle } from '../theme';
 import { useReportNav } from '../reportNav';
 import { formatScore, scoreTone, shortName } from '../report/model';
+import { CreditsProvider } from '../credits';
+import CreditChip from './CreditChip';
 
 const linkClass = ({ isActive }) =>
   `block rounded-md px-3 py-2 text-sm transition-colors duration-150 ${isActive ? 'bg-line-soft font-medium text-ink' : 'text-ink-soft hover:bg-page hover:text-ink'}`;
@@ -108,22 +110,25 @@ export default function Layout() {
   useEffect(() => { setMenuOpen(false); }, [location.pathname, location.search]);
 
   return (
+    <CreditsProvider>
     <div className="min-h-screen md:flex">
       {/* Phones and small tablets: top bar with a menu */}
       <header className="sticky top-0 z-20 border-b border-line bg-paper md:hidden">
         <div className="flex items-center justify-between px-5 py-3">
-          <p className="font-serif text-lg text-ink">Course Evaluation</p>
+          <p className="font-serif text-lg text-ink">CourseLens</p>
           <button className="btn-secondary px-3 py-1.5" aria-expanded={menuOpen} aria-controls="mobile-menu" onClick={() => setMenuOpen(!menuOpen)}>
             {menuOpen ? 'Close' : 'Menu'}
           </button>
         </div>
+        <div className="px-5 pb-3"><CreditChip /></div>
         {menuOpen && <div id="mobile-menu" className="max-h-[80vh] animate-fade-in overflow-y-auto border-t border-line"><Navigation /></div>}
       </header>
 
       <aside className="hidden w-60 shrink-0 flex-col border-r border-line bg-paper md:sticky md:top-0 md:flex md:h-screen">
         <div className="border-b border-line px-5 py-5">
-          <p className="font-serif text-lg text-ink">Course Evaluation</p>
+          <p className="font-serif text-lg text-ink">CourseLens</p>
           <p className="text-xs text-ink-muted">Analysis of student feedback</p>
+          <div className="mt-3"><CreditChip /></div>
         </div>
         <Navigation />
       </aside>
@@ -131,5 +136,6 @@ export default function Layout() {
         <Outlet />
       </main>
     </div>
+    </CreditsProvider>
   );
 }

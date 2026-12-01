@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from sqlalchemy import JSON, BigInteger, DateTime, Float, ForeignKey, Integer, String, Text
+from sqlalchemy import JSON, BigInteger, Boolean, DateTime, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -66,14 +66,19 @@ class User(Base):
 
     # Phase 2: how this user pays for analyses
     credit_mode: Mapped[str] = mapped_column(String(30), default=CreditMode.OUR_KEY_CAPPED)
-    # Yearly limit in US dollars when credit_mode is our_key_capped
-    yearly_cap_usd: Mapped[float | None] = mapped_column(Float, nullable=True, default=lambda: config.DEFAULT_YEARLY_CAP_USD)
+    # Yearly limit in US dollars when credit_mode is our_key_capped. Empty = follow DEFAULT_YEARLY_CAP_USD, so changing
+    # the default reaches every professor who has no custom limit (credits.effective_cap).
+    yearly_cap_usd: Mapped[float | None] = mapped_column(Float, nullable=True, default=None)
     encrypted_api_key: Mapped[str | None] = mapped_column(Text, nullable=True)
     api_key_last4: Mapped[str | None] = mapped_column(String(4), nullable=True)
     # Which provider the own key belongs to and which of its models to use (NLP/model_catalog.py).
     # Empty on keys saved before providers existed: those are OpenAI keys with the default model.
     api_provider: Mapped[str | None] = mapped_column(String(20), nullable=True)
     api_model: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    # The professor's own name for their key ("Work OpenAI"), shown in the credits notice
+    api_key_name: Mapped[str | None] = mapped_column(String(60), nullable=True)
+    # A professor who may use lab credit and also has a key chooses which one pays (credits.effective_funding)
+    prefer_own_key: Mapped[bool] = mapped_column(Boolean, default=False)
 
     reports: Mapped[list["Report"]] = relationship(back_populates="owner", foreign_keys="Report.owner_id")
 

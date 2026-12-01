@@ -2,6 +2,7 @@
 
     python manage.py create-admin     # first admin account (prompts; nothing is hard-coded)
     python manage.py list-users
+    python manage.py set-role <email> <admin|professor>   # e.g. give a supervisor admin rights
 """
 from __future__ import annotations
 
@@ -52,8 +53,31 @@ def list_users() -> None:
             print(f"{user.id:>4}  {user.status:<9} {user.role:<9} {user.email}  ({user.name})")
 
 
+def set_role(email: str, role: str) -> None:
+    """Make an existing, approved account an admin (or a professor again). Their next sign-in picks it up."""
+    if role not in (Role.ADMIN, Role.PROFESSOR):
+        sys.exit("Role must be 'admin' or 'professor'.")
+    init_db()
+    with SessionLocal() as db:
+        user = db.scalar(select(User).where(User.email == email.strip().lower()))
+        if user is None:
+            sys.exit(f"No account for {email}; nothing was changed.")
+        if user.status != Status.APPROVED:
+            sys.exit(f"{email} is {user.status}, not approved; approve the account first. Nothing was changed.")
+        if user.role == role:
+            print(f"{email} is already {role}")
+            return
+        user.role = role
+        user.token_version = (user.token_version or 0) + 1  # sign out old sessions so the new role applies
+        db.commit()
+        print(f"{email} is now {role} (they need to sign in again)")
+
+
 if __name__ == "__main__":
     commands = {"create-admin": create_admin, "list-users": list_users}
-    if len(sys.argv) != 2 or sys.argv[1] not in commands:
+    if len(sys.argv) == 4 and sys.argv[1] == "set-role":
+        set_role(sys.argv[2], sys.argv[3])
+    elif len(sys.argv) != 2 or sys.argv[1] not in commands:
         sys.exit(__doc__)
-    commands[sys.argv[1]]()
+    else:
+        commands[sys.argv[1]]()

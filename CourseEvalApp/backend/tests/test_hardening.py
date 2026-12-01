@@ -63,3 +63,26 @@ def test_admin_reset_applies_the_password_rule_and_lifts_a_lockout(db_session, m
         user = db.get(User, user_id)
         assert user.failed_logins == 0 and user.locked_until is None
         assert verify_password("new-password-77", user.password_hash)
+
+
+def test_set_role_makes_an_approved_account_admin_and_signs_it_out(db_session, make_user, monkeypatch, capsys):
+    import manage
+    from models import Role, Status, User
+    user_id = make_user("supervisor@csumb.edu")
+    pending_id = make_user("pending@csumb.edu", status=Status.PENDING)
+    monkeypatch.setattr(manage, "SessionLocal", db_session)
+    monkeypatch.setattr(manage, "init_db", lambda: None)
+    with db_session() as db:
+        before = db.get(User, user_id).token_version
+    manage.set_role("Supervisor@CSUMB.edu", "admin")
+    with db_session() as db:
+        user = db.get(User, user_id)
+        assert user.role == Role.ADMIN and user.token_version == before + 1
+    with pytest.raises(SystemExit, match="not approved"):
+        manage.set_role("pending@csumb.edu", "admin")
+    with pytest.raises(SystemExit, match="No account"):
+        manage.set_role("nobody@csumb.edu", "admin")
+    with pytest.raises(SystemExit, match="Role must be"):
+        manage.set_role("supervisor@csumb.edu", "owner")
+    with db_session() as db:
+        assert db.get(User, pending_id).role == Role.PROFESSOR

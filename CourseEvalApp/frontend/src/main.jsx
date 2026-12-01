@@ -43,7 +43,7 @@ initialTheme();
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <ThemeProvider>
-    <BrowserRouter basename="/course-eval-app">
+    <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
       <AuthProvider>
         <Toaster position="bottom-right" toastOptions={{ className: 'text-sm' }} />
         <Routes>
