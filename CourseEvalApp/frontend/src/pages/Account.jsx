@@ -20,7 +20,7 @@ const defaultModelOf = (provider) => provider?.models.find((m) => m.default)?.mo
 
 export default function Account() {
   const { user } = useAuth();
-  const { credits, setCredits, refresh, switchFunding } = useCredits();
+  const { credits, setCredits, refresh, switchFunding, changeModel: saveModel } = useCredits();
   const [newKey, setNewKey] = useState('');
   const [keyName, setKeyName] = useState('');
   const [renaming, setRenaming] = useState(null);
@@ -65,13 +65,9 @@ export default function Account() {
     }
   };
 
-  const changeModel = async () => {
-    try {
-      setCredits(await api('/me/api-model', { method: 'PUT', body: { provider: credits.api_provider, model: savedModel } }));
-      toast.success('Model changed');
-    } catch (err) {
-      toast.error(err.message);
-    }
+  const changeModel = async (next) => {
+    setSavedModel(next);
+    if (!(await saveModel(credits.api_provider, next))) setSavedModel(credits.api_model);
   };
 
   const saveKeyName = async (event) => {
@@ -189,12 +185,12 @@ export default function Account() {
               {savedProviderInfo && savedProviderInfo.models.length > 1 && (
                 <>
                   <div className="min-w-56 flex-1">
-                    <label className="label" htmlFor="saved-model">Change model</label>
-                    <select id="saved-model" className="input" value={savedModel} onChange={(e) => setSavedModel(e.target.value)}>
+                    <label className="label" htmlFor="saved-model">Model this key uses</label>
+                    <select id="saved-model" className="input" value={savedModel} onChange={(e) => changeModel(e.target.value)}>
                       {savedProviderInfo.models.map((m) => <option key={m.model_id} value={m.model_id}>{m.label}</option>)}
                     </select>
+                    <p className="mt-1 text-xs text-ink-muted">Saved as soon as you choose.</p>
                   </div>
-                  <button type="button" className="btn-secondary" onClick={changeModel} disabled={savedModel === credits.api_model}>Use this model</button>
                 </>
               )}
               <button type="button" className="btn-danger ml-auto" onClick={removeKey}>Remove key</button>

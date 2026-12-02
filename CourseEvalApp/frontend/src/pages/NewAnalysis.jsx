@@ -4,6 +4,7 @@ import PropTypes from 'prop-types';
 import { api, formatMoney } from '../api';
 import { useAuth } from '../auth';
 import { useCredits } from '../credits';
+import { useJobs } from '../jobs';
 
 const FORMATS = [
   { label: 'PDF', ext: ['pdf'] },
@@ -169,44 +170,89 @@ function Progress({ job }) {
 
 Progress.propTypes = { job: PropTypes.object.isRequired };
 
-/** One line above Start: what this analysis will use, with a switch when the professor may choose. */
-function FundingLine({ credits, model, onSwitch, disabled }) {
+const keyName = (credits) => (credits.api_key_name ? `“${credits.api_key_name}”` : `Your ${credits.api_provider_name} key`);
+
+/**
+ * "Analysis uses": one choice for what runs and pays for this analysis. It lists lab credit, the professor's own
+ * saved key (by nickname) and, for admins, the local Mac Studio model. Picking lab credit or the key is remembered
+ * for the professor (the same switch as the credits chip); the local model is a one-off choice for this run.
+ */
+function AnalysisSource({ credits, isAdmin, model, onModel, onSwitch, disabled }) {
+  const { changeModel } = useCredits();
+  const [catalog, setCatalog] = useState([]);
+  useEffect(() => { api('/models').then(setCatalog).catch(() => {}); }, []);
   if (!credits) return null;
-  if (model === 'local') {
-    return <p className="text-sm text-ink-soft">This analysis will use the <strong className="text-ink">local model</strong> on the lab Mac Studio (free).</p>;
+  const keyModels = catalog.find((p) => p.provider === credits.api_provider)?.models || [];
+  const labLeft = credits.remaining_usd !== null && credits.remaining_usd !== undefined;
+  const options = [];
+  if (credits.credit_mode !== 'own_key') {
+    options.push({ value: 'lab', label: `Lab credit (OpenAI)${labLeft ? ` · ${formatMoney(credits.remaining_usd)} left` : ''}` });
   }
-  const own = credits.funding === 'own';
-  let text;
-  if (own && !credits.has_own_key) {
-    text = <>Your account uses your own API key. Add one on the Account page first.</>;
-  } else if (own) {
-    text = (
-      <>This analysis will use <strong className="text-ink">{credits.api_key_name ? `“${credits.api_key_name}”` : `your ${credits.api_provider_name} key`}</strong>
-        {' '}({credits.api_provider_name} · {credits.api_model_label}).</>
-    );
-  } else if (credits.remaining_usd !== null && credits.remaining_usd !== undefined) {
-    text = (
-      <>This analysis will use <strong className="text-ink">lab credit</strong>: {formatMoney(credits.remaining_usd)} of {formatMoney(credits.yearly_cap_usd)} left
-        this year. A typical file uses about $5.</>
-    );
-  } else {
-    text = <>This analysis will use <strong className="text-ink">lab credit</strong>.</>;
+  if (credits.has_own_key) {
+    options.push({ value: 'own', label: `${keyName(credits)} · ${credits.api_provider_name}` });
   }
+  if (isAdmin) options.push({ value: 'local', label: 'Local model on the lab Mac Studio · free, admin only' });
+
+  const value = model === 'local' ? 'local' : credits.funding;
+  const change = async (next) => {
+    if (next === 'local') { onModel('local'); return; }
+    onModel('openai');
+    if (next !== credits.funding) await onSwitch(next);
+  };
+
+  let help;
+  if (value === 'local') help = 'Runs on the lab Mac Studio, which must be reachable from this computer. Free.';
+  else if (value === 'own') help = `Runs on ${credits.api_model_label}, billed by ${credits.api_provider_name} to your own account (key ending ${credits.api_key_last4}). Lab credit is not used.`;
+  else if (labLeft) help = `${formatMoney(credits.remaining_usd)} of your ${formatMoney(credits.yearly_cap_usd)} yearly lab credit is left. A typical file uses about $5.`;
+  else help = "Uses the lab's AI credit.";
+
+  if (credits.funding === 'own' && !credits.has_own_key && model !== 'local') {
+    return (
+      <p className="notice-info text-sm">
+        Your account uses your own API key. <Link to="/account" className="link">Add one on the Account page</Link> to start.
+      </p>
+    );
+  }
+
+  const showModel = value === 'own' && keyModels.length > 1;
   return (
-    <p className="text-sm text-ink-soft">
-      {text}
-      {credits.can_switch && (
-        <button type="button" className="link ml-2 disabled:opacity-50" disabled={disabled} onClick={() => onSwitch(own ? 'lab' : 'own')}>
-          {own ? 'Use lab credit instead' : `Use ${credits.api_key_name ? `“${credits.api_key_name}”` : 'your key'} instead`}
-        </button>
-      )}
-    </p>
+    <div>
+      <div className={showModel ? 'grid gap-4 sm:grid-cols-[3fr_2fr]' : ''}>
+        <div>
+          <label className="label" htmlFor="source">Analysis uses</label>
+          {options.length > 1 ? (
+            <select id="source" className="input" value={value} onChange={(e) => change(e.target.value)} disabled={disabled}>
+              {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+            </select>
+          ) : (
+            <p id="source" className="rounded-md border border-line bg-page px-3 py-2 text-sm text-ink">{options[0]?.label}</p>
+          )}
+        </div>
+        {showModel && (
+          <div>
+            <label className="label" htmlFor="key-model">Model</label>
+            <select id="key-model" className="input" value={credits.api_model} disabled={disabled}
+                    onChange={(e) => changeModel(credits.api_provider, e.target.value)}>
+              {keyModels.map((m) => <option key={m.model_id} value={m.model_id}>{m.label}</option>)}
+            </select>
+          </div>
+        )}
+      </div>
+      <p className="mt-1 text-xs text-ink-muted">
+        {help}
+        {!credits.has_own_key && credits.credit_mode !== 'own_key' && (
+          <> You can also <Link to="/account" className="link">add your own API key</Link>.</>
+        )}
+      </p>
+    </div>
   );
 }
 
-FundingLine.propTypes = {
+AnalysisSource.propTypes = {
   credits: PropTypes.object,
+  isAdmin: PropTypes.bool,
   model: PropTypes.string.isRequired,
+  onModel: PropTypes.func.isRequired,
   onSwitch: PropTypes.func.isRequired,
   disabled: PropTypes.bool,
 };
@@ -221,8 +267,17 @@ export default function NewAnalysis() {
   const [term, setTerm] = useState('');
   const [model, setModel] = useState('openai');
   const { credits, refresh: refreshCredits, switchFunding } = useCredits();
+  const { refresh: refreshJobs } = useJobs();
   const [job, setJob] = useState(null);
   const [error, setError] = useState('');
+
+  // Coming back to this page: pick up an analysis that is still running on the server
+  useEffect(() => {
+    api('/analyses').then((jobs) => {
+      const active = jobs.find((j) => ['queued', 'running'].includes(j.status));
+      if (active) setJob((current) => current || { ...active, fileName: active.filename });
+    }).catch(() => {});
+  }, []);
 
   // The credit left changes once a run finishes
   useEffect(() => {
@@ -273,13 +328,14 @@ export default function NewAnalysis() {
     try {
       const { job_id: jobId } = await api('/analyses', { method: 'POST', form });
       setJob({ job_id: jobId, status: 'queued', done: 0, total: 0, fileName: file.name });
+      refreshJobs(); // so the progress indicator follows the professor to other pages
     } catch (err) {
       setError(err.message);
     }
   };
 
   const running = Boolean(job) && !['complete', 'failed'].includes(job.status);
-  const needsKey = credits?.funding === 'own' && !credits.has_own_key;
+  const needsKey = model !== 'local' && credits?.funding === 'own' && !credits.has_own_key;
 
   return (
     <div className="page max-w-3xl">
@@ -308,20 +364,9 @@ export default function NewAnalysis() {
           </div>
         </div>
 
-        {isAdmin && (
-          <div>
-            <label className="label" htmlFor="model">Model</label>
-            <select id="model" className="input" value={model} onChange={(e) => setModel(e.target.value)} disabled={running}>
-              <option value="openai">OpenAI (lab credit)</option>
-              <option value="local">Local model on the lab Mac Studio (admin only)</option>
-            </select>
-          </div>
-        )}
+        <AnalysisSource credits={credits} isAdmin={isAdmin} model={model} onModel={setModel} onSwitch={switchFunding} disabled={running} />
 
-        <div className="border-t border-line-soft pt-5">
-          <FundingLine credits={credits} model={model} onSwitch={switchFunding} disabled={running} />
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3 border-t border-line-soft pt-5">
           <button className="btn-primary" disabled={!file || running || needsKey}>{running ? 'Analyzing…' : 'Start analysis'}</button>
           {needsKey ? (
             <Link to="/account" className="link text-sm">Add your API key first</Link>
@@ -331,6 +376,11 @@ export default function NewAnalysis() {
 
       {job && job.status === 'failed' && <p className="notice-error mt-6 animate-fade-in">{job.error}</p>}
       {job && job.status !== 'failed' && <Progress job={job} />}
+      {running && (
+        <p className="mt-3 text-xs text-ink-muted">
+          You can leave this page: the analysis keeps running, and the report appears in <Link to="/" className="link">My reports</Link> when it is ready.
+        </p>
+      )}
     </div>
   );
 }

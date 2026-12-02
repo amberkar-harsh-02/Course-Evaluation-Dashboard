@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { api, formatDate } from '../api';
+import { jobPercent, useJobs } from '../jobs';
 
 const MAX_COMPARE = 8;
 
@@ -11,8 +12,11 @@ export default function Reports() {
   const [error, setError] = useState('');
   const [selected, setSelected] = useState([]);
 
+  const { active, finished } = useJobs();
+
   const load = () => api('/reports').then(setReports).catch((err) => setError(err.message));
-  useEffect(() => { load(); }, []);
+  // Reload when an analysis finishes, so its report appears without a page refresh
+  useEffect(() => { load(); }, [finished.length]);
 
   const toggle = (id) => setSelected((current) => (
     current.includes(id) ? current.filter((x) => x !== id) : current.length < MAX_COMPARE ? [...current, id] : current
@@ -41,6 +45,24 @@ export default function Reports() {
       </div>
 
       {error && <p className="notice-error mb-4">{error}</p>}
+
+      {active.length > 0 && (
+        <div className="mb-4 space-y-2" aria-live="polite">
+          {active.map((j) => {
+            const percent = jobPercent(j);
+            return (
+              <div key={j.job_id} className="flex flex-wrap items-center gap-3 rounded border border-accent/30 bg-accent-tint px-4 py-3 text-sm">
+                <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-accent" aria-hidden="true" />
+                <span className="min-w-0 flex-1 text-ink">
+                  <strong className="font-medium">{j.course || j.filename}</strong>
+                  <span className="text-ink-soft"> is being analyzed{j.status === 'queued' ? ' (waiting to start)' : percent !== null ? ` · ${percent}% of comments` : ''}</span>
+                </span>
+                <Link to="/new" className="link text-xs">View progress</Link>
+              </div>
+            );
+          })}
+        </div>
+      )}
       {reports === null && !error && <p className="text-sm text-ink-muted">Loading…</p>}
 
       {reports?.length === 0 && (

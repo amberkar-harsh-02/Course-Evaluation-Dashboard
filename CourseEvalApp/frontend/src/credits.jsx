@@ -34,7 +34,21 @@ export function CreditsProvider({ children }) {
     }
   }, []);
 
-  const value = useMemo(() => ({ credits, refresh, setCredits, switchFunding }), [credits, refresh, switchFunding]);
+  // Change the model the saved key runs with; saved at once (no separate confirm button to miss)
+  const changeModel = useCallback(async (provider, model) => {
+    try {
+      const next = await api('/me/api-model', { method: 'PUT', body: { provider, model } });
+      setCredits(next);
+      toast.success(`Your key now uses ${next.api_model_label}`);
+      return next;
+    } catch (err) {
+      toast.error(err.message);
+      return null;
+    }
+  }, []);
+
+  const value = useMemo(() => ({ credits, refresh, setCredits, switchFunding, changeModel }),
+    [credits, refresh, switchFunding, changeModel]);
   return <CreditsContext.Provider value={value}>{children}</CreditsContext.Provider>;
 }
 
