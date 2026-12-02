@@ -89,7 +89,8 @@ def run_pipeline(course_id: str, data: dict[str, Any], plan: credits.RunPlan, pr
             model_id=plan.model_id,
         )
     except Exception as exc:
-        if type(exc).__name__ == "LLMAccountError":
+        # Bad key / no credit, or too many comments failed: the professor sees the pipeline's own explanation
+        if type(exc).__name__ in ("LLMAccountError", "AnalysisFailedError"):
             error = AnalysisError(str(exc))
             error.llm_usage = getattr(exc, "llm_usage", None)
             raise error from exc

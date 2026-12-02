@@ -66,7 +66,8 @@ def test_confidence_gate_can_be_switched_off(fake_llm, monkeypatch):
 
 def test_model_errors_are_reported_not_lost(fake_llm, monkeypatch, pipeline_mode):
     monkeypatch.setattr(main, "MODEL_TASK_MAX_RETRIES", 1)
-    report = run(["boom-classify", "boom-score clear"])
+    # A few failures among normal comments still give a report (many failures stop the run: test_labels.py)
+    report = run(["boom-classify", "boom-score clear"] + [f"Explanations were clear number {i}." for i in range(8)])
     meta = report["metadata"]
     statuses = {c["feedback"]: c["scoring_status"] for c in category(report, main.OTHER)["comments"]}
     assert statuses["boom-classify"] == "classification_error"

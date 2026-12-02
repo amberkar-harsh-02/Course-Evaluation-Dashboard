@@ -420,3 +420,19 @@ def test_failures_before_any_ai_call_record_nothing(client, db_session, make_use
     assert wait_for(client, headers, upload(client, headers).json()["job_id"])["status"] == "failed"
     with db_session() as db:
         assert db.query(UsageLog).count() == 0
+
+
+def test_a_run_that_mostly_failed_shows_the_reason_and_saves_no_report(client, db_session, make_user, analysis_env, monkeypatch):
+    make_user("prof@csumb.edu")
+
+    def failed_run(**kwargs):
+        exc = type("AnalysisFailedError", (RuntimeError,), {})(
+            "The AI provider could not analyze 50 of 50 comments, so no report was saved. Reason: temperature is not supported")
+        exc.llm_usage = {"input_tokens": 0, "output_tokens": 0}
+        raise exc
+
+    monkeypatch.setattr(analysis, "load_pipeline", lambda: types.SimpleNamespace(analysis_pipeline=failed_run))
+    headers = auth_header(client, "prof@csumb.edu")
+    job = wait_for(client, headers, upload(client, headers).json()["job_id"])
+    assert job["status"] == "failed" and "could not analyze 50 of 50" in job["error"]
+    assert client.get("/api/reports", headers=headers).json() == []

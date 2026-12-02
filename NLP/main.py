@@ -323,6 +323,30 @@ def _raise_for_account_problem(response: requests.Response, provider: str = "ope
         raise LLMAccountError(f"The {name} account has no credit left.")
 
 
+class ProviderRequestError(requests.HTTPError):
+    """A provider refused a request (4xx other than rate limits). Retrying the same request cannot help."""
+
+
+class AnalysisFailedError(RuntimeError):
+    """Too many comments could not be analyzed; the run stops instead of producing a misleading report."""
+
+
+def _raise_for_provider_error(response: requests.Response, provider: str) -> None:
+    """Raise with the provider's own explanation (e.g. "temperature is not supported") instead of a bare status."""
+    if response.status_code < 400:
+        return
+    name = PROVIDER_NAMES.get(provider, provider)
+    try:
+        error = response.json().get("error") or {}
+        message = error.get("message") if isinstance(error, dict) else str(error)
+    except ValueError:
+        message = ""
+    detail = f"{name} returned HTTP {response.status_code}" + (f": {message[:300]}" if message else "")
+    if 400 <= response.status_code < 500 and response.status_code != 429:
+        raise ProviderRequestError(detail, response=response)
+    raise requests.HTTPError(detail, response=response)
+
+
 def _call_openai(prompt: str, timeout: int, schema: dict[str, Any] | None, system: str | None = None) -> str:
     messages = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": prompt}]
     body: dict[str, Any] = {
@@ -339,25 +363,58 @@ def _call_openai(prompt: str, timeout: int, schema: dict[str, Any] | None, syste
         timeout=max(timeout, 180),
     )
     _raise_for_account_problem(response, "openai")
-    response.raise_for_status()
+    _raise_for_provider_error(response, "openai")
     data = response.json()
     usage = data.get("usage") or {}
     _record_usage("openai", usage.get("prompt_tokens"), (usage.get("prompt_tokens_details") or {}).get("cached_tokens"), usage.get("completion_tokens"))
     return data["choices"][0]["message"]["content"]
 
 
+def _anthropic_schema(node: Any) -> Any:
+    """Anthropic's structured outputs reject a list of types next to an enum ("type": ["string", "null"] + enum).
+    Rewrite every "type": [a, b, ...] as anyOf, giving each enum value to the branch whose type it has."""
+    if isinstance(node, list):
+        return [_anthropic_schema(item) for item in node]
+    if not isinstance(node, dict):
+        return node
+    node = {key: _anthropic_schema(value) for key, value in node.items()}
+    types = node.get("type")
+    if isinstance(types, list):
+        enum = node.pop("enum", None)
+        node.pop("type")
+        branches = []
+        for kind in types:
+            branch: dict[str, Any] = {"type": kind}
+            if enum is not None and kind != "null":
+                values = [v for v in enum if v is not None and (kind != "string" or isinstance(v, str))]
+                if values:
+                    branch["enum"] = values
+            branches.append(branch)
+        node["anyOf"] = branches
+    return node
+
+
 def _call_anthropic(prompt: str, temperature: float, timeout: int, schema: dict[str, Any] | None, system: str | None = None) -> str:
-    """Claude Messages API. JSON answers use structured outputs (output_config.format)."""
+    """Claude Messages API. JSON answers use structured outputs (output_config.format).
+
+    The Claude 5.5 models always think and reject sampling parameters, so: no temperature for them (catalog
+    "sampling": False), effort "low" (one comment at a time needs little reasoning) and enough max_tokens that the
+    thinking cannot cut the JSON answer off.
+    """
+    model = current_model_id("anthropic")
+    entry = model_catalog.find("anthropic", model) or {}
     body: dict[str, Any] = {
-        "model": current_model_id("anthropic"),
-        "max_tokens": 4096,
-        "temperature": temperature,
+        "model": model,
+        "max_tokens": 16000,
         "messages": [{"role": "user", "content": prompt}],
+        "output_config": {"effort": "low"},
     }
+    if entry.get("sampling", True):
+        body["temperature"] = temperature
     if system:
         body["system"] = system
     if schema is not None:
-        body["output_config"] = {"format": {"type": "json_schema", "schema": schema}}
+        body["output_config"]["format"] = {"type": "json_schema", "schema": _anthropic_schema(schema)}
     response = requests.post(
         ANTHROPIC_URL,
         headers={"x-api-key": _api_key("anthropic"), "anthropic-version": "2023-06-01", "content-type": "application/json"},
@@ -365,12 +422,18 @@ def _call_anthropic(prompt: str, temperature: float, timeout: int, schema: dict[
         timeout=max(timeout, 180),
     )
     _raise_for_account_problem(response, "anthropic")
-    response.raise_for_status()
+    _raise_for_provider_error(response, "anthropic")
     data = response.json()
     usage = data.get("usage") or {}
     cached = int(usage.get("cache_read_input_tokens") or 0)
     total_input = int(usage.get("input_tokens") or 0) + cached + int(usage.get("cache_creation_input_tokens") or 0)
     _record_usage("anthropic", total_input, cached, usage.get("output_tokens"))
+    stop = data.get("stop_reason")
+    if stop == "refusal":
+        category = (data.get("stop_details") or {}).get("category")
+        raise RuntimeError(f"Claude declined this comment{f' ({category})' if category else ''}")
+    if stop == "max_tokens":
+        raise RuntimeError("Claude's answer was cut off (max_tokens)")
     return "".join(block.get("text", "") for block in data.get("content") or [] if block.get("type") == "text")
 
 
@@ -390,7 +453,7 @@ def _call_gemini(prompt: str, temperature: float, timeout: int, schema: dict[str
         timeout=max(timeout, 180),
     )
     _raise_for_account_problem(response, "gemini")
-    response.raise_for_status()
+    _raise_for_provider_error(response, "gemini")
     data = response.json()
     usage = data.get("usageMetadata") or {}
     output = int(usage.get("candidatesTokenCount") or 0) + int(usage.get("thoughtsTokenCount") or 0)
@@ -431,6 +494,8 @@ def _request_llm(prompt: str, model_choice: str, temperature: float, timeout: in
             _record_usage("local", data.get("prompt_eval_count"), 0, data.get("eval_count"))
             return data.get("response", "")
 
+        except ProviderRequestError:
+            raise  # the provider rejected the request itself; sending it again gives the same answer
         except requests.RequestException as exc:
             last_error = exc
             if attempt < max_retries:
@@ -530,8 +595,13 @@ def format_question_context(question: str | None) -> str:
     if not question:
         return ""
     return (
-        "\n    SURVEY QUESTION THIS FEEDBACK ANSWERS (context only; judge what the feedback itself says):\n"
-        f"    \"\"\"{truncate_example_text(question, 300)}\"\"\"\n"
+        "\n    SURVEY QUESTION (and answer category) THIS FEEDBACK ANSWERS. Context only: it may tell you which area the\n"
+        "    feedback is about, but judge only what the feedback itself says. Never score the question or category text,\n"
+        "    and never quote it as evidence; evidence quotes must come from the FEEDBACK. A feedback that only names\n"
+        "    something without an opinion (e.g. \"Labs\", \"Lecture slides\") gets the topic with score null. A feedback\n"
+        "    that is only a short verdict on the named category (e.g. \"very effective\", \"not even needed\") is about\n"
+        "    that category: give it the category's topic and score the verdict, quoting the verdict words as evidence.\n"
+        f"    \"\"\"{truncate_example_text(question, 450)}\"\"\"\n"
     )
 
 BOUNDARY_RULES = """- Organization: structure, sequencing, logistics, layout, scheduling, time management, course design.
@@ -1141,9 +1211,7 @@ def prepare_comment_items(raw_comments: list[Any], dedupe_exact_comments: bool =
     Sentences that give the AI instructions are removed first (guardrails.strip_injection); a comment that is only
     instructions is dropped. The counts are returned for the report metadata, not shown to the professor.
     """
-    items = []
-    seen = set()
-    duplicates = 0
+    prepared = []
     guarded = {"comments_with_instructions_removed": 0, "comments_dropped_as_instructions": 0}
     for raw in raw_comments:
         if isinstance(raw, dict):
@@ -1161,13 +1229,62 @@ def prepare_comment_items(raw_comments: list[Any], dedupe_exact_comments: bool =
             if not text:
                 guarded["comments_dropped_as_instructions"] += 1
                 continue
+        prepared.append({"text": text, "question": question, "non_teaching_question": non_teaching})
+
+    split_answer_labels(prepared)
+    items = []
+    seen = set()
+    duplicates = 0
+    for item in prepared:
+        # Duplicates are judged on the whole original answer, so "very effective" under two different survey
+        # categories still counts as two answers
+        key = item.pop("original_text")
         if dedupe_exact_comments:
-            if text in seen:
+            if key in seen:
                 duplicates += 1
                 continue
-            seen.add(text)
-        items.append({"text": text, "question": question, "non_teaching_question": non_teaching})
+            seen.add(key)
+        items.append(item)
     return items, duplicates, guarded
+
+
+_LABEL_RE = re.compile(r"^(?P<label>[^:\n]{2,150}?):\s+(?P<answer>\S.*)$", re.S)
+
+
+def _label_shape_ok(label: str) -> bool:
+    """A survey category label is short and is not a sentence ("Class assignments", "Classroom activities (e.g. …)")."""
+    plain = re.sub(r"\b(?:e\.g|i\.e|etc)\.?,?", "", label, flags=re.I)
+    outside = re.sub(r"\([^)]*\)", "", plain)
+    return not re.search(r"[.!?;]", outside) and 0 < len(outside.split()) <= 6
+
+
+def split_answer_labels(items: list[dict[str, Any]]) -> None:
+    """Move survey category labels ("Class assignments: Labs") from the answer into the question context.
+
+    Some evaluation forms ask one question with several categories and print each answer as "<category>: <answer>".
+    The category is the form's text, not the student's, so it must never be scored or quoted as evidence. A leading
+    "<label>: " counts as a category when it is short, not a sentence, and either repeats on two or more answers to
+    the same question in this file or lists examples ("(e.g. …)"). The label is kept as context in `question`.
+    """
+    counts: dict[tuple[str | None, str], int] = {}
+    for item in items:
+        item["original_text"] = item["text"]
+        match = _LABEL_RE.match(item["text"])
+        if match and _label_shape_ok(match.group("label")):
+            key = (item["question"], match.group("label").strip().lower())
+            counts[key] = counts.get(key, 0) + 1
+    for item in items:
+        match = _LABEL_RE.match(item["text"])
+        if not match or not _label_shape_ok(match.group("label")):
+            continue
+        label = match.group("label").strip()
+        repeated = counts.get((item["question"], label.lower()), 0) >= 2
+        lists_examples = bool(re.search(r"\be\.?g\.?\b", label, re.I))
+        if not (repeated or lists_examples):
+            continue
+        item["text"] = normalize_comment(match.group("answer"))
+        item["subquestion"] = label
+        item["question"] = f"{item['question']} | Category: {label}" if item["question"] else f"Category: {label}"
 
 def analysis_pipeline(course_id: str, raw_comments: list[Any], output_dir: Path | None = None, write_files: bool = True, dedupe_exact_comments: bool = True, use_rag: bool = True, model_choice: str = "local", quantitative: list[dict[str, Any]] | None = None, extraction: dict[str, Any] | None = None, progress: Callable[[str, int, int], None] | None = None, api_key: str | None = None, model_id: str | None = None) -> dict[str, Any]:
     """Analyze comments and build the report.
@@ -1192,6 +1309,9 @@ def analysis_pipeline(course_id: str, raw_comments: list[Any], output_dir: Path 
         except Exception as exc:
             exc.llm_usage = meter.as_dict()  # so the caller can still count what the failed run spent
             raise
+
+MAX_FAILED_COMMENT_SHARE = 0.2  # more failed comments than this and the run stops with an error
+
 
 def _analysis_pipeline(course_id: str, raw_comments: list[Any], output_dir: Path | None, write_files: bool, dedupe_exact_comments: bool, use_rag: bool, model_choice: str, quantitative: list[dict[str, Any]] | None, extraction: dict[str, Any] | None, progress: Callable[[str, int, int], None] | None) -> dict[str, Any]:
     output_dir = output_dir or BASE_DIR / "results" / "combined"
@@ -1245,6 +1365,18 @@ def _analysis_pipeline(course_id: str, raw_comments: list[Any], output_dir: Path
             # Bad key or no credit: drop the queued calls instead of trying every remaining comment
             pool.shutdown(wait=True, cancel_futures=True)
             raise
+
+    # Stop instead of producing a misleading report when the model failed on many comments (e.g. the provider
+    # rejected every request): a report that looks empty is worse than a clear error
+    failed = [a for a in assessments.values() if a["status"] == "model_error"]
+    if to_assess and len(failed) / len(to_assess) > MAX_FAILED_COMMENT_SHARE:
+        reasons: dict[str, int] = {}
+        for a in failed:
+            reason = str(a.get("reasoning") or "").split("last error: ")[-1].strip()[:300] or "unknown error"
+            reasons[reason] = reasons.get(reason, 0) + 1
+        top = max(reasons, key=reasons.get)
+        raise AnalysisFailedError(
+            f"The AI provider could not analyze {len(failed)} of {len(to_assess)} comments, so no report was saved. Reason: {top}")
 
     for index, item in enumerate(items):
         feedback, question = item["text"], item["question"]
