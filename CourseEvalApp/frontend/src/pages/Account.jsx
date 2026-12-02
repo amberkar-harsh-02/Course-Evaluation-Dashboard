@@ -24,6 +24,7 @@ export default function Account() {
   const [newKey, setNewKey] = useState('');
   const [keyName, setKeyName] = useState('');
   const [renaming, setRenaming] = useState(null);
+  const [replacing, setReplacing] = useState(false); // the key form shows only with no saved key, or after "Replace key"
   const [catalog, setCatalog] = useState([]);
   const [provider, setProvider] = useState('openai');
   const [model, setModel] = useState('');
@@ -59,6 +60,7 @@ export default function Account() {
       setCredits(await api('/me/api-key', { method: 'PUT', body: { provider, model, api_key: newKey.trim(), name: keyName.trim() || null } }));
       setNewKey('');
       setKeyName('');
+      setReplacing(false);
       toast.success('Key saved');
     } catch (err) {
       toast.error(err.message);
@@ -85,6 +87,7 @@ export default function Account() {
     if (!window.confirm(`Remove your saved ${credits?.api_provider_name || ''} key?`)) return;
     try {
       setCredits(await api('/me/api-key', { method: 'DELETE' }));
+      setReplacing(false);
       toast.success('Key removed');
     } catch (err) {
       toast.error(err.message);
@@ -107,7 +110,7 @@ export default function Account() {
   };
 
   return (
-    <div className="page max-w-3xl space-y-6">
+    <div className="page space-y-6">
       <div>
         <h1 className="page-title">Account</h1>
         <p className="page-subtitle">Signed in as {user?.name} ({user?.email})</p>
@@ -150,9 +153,9 @@ export default function Account() {
       <section className="card">
         <h2 className="font-serif text-lg font-medium text-ink">Your own AI key</h2>
         <p className="mt-1 max-w-[68ch] text-sm text-ink-soft">
-          Use your own key instead of lab credit: choose the AI provider and model, paste a key from that provider and,
-          if you like, give it a nickname. You can then switch between lab credit and your key at any time from the
-          credits chip in the menu. The key is stored encrypted and never shown again; only its last four characters are displayed.
+          {credits?.has_own_key
+            ? 'Your saved key. Switch between it and lab credit at any time from the credits chip in the menu.'
+            : 'Use your own key instead of lab credit. Choose the AI provider and model, then paste a key from that provider. You can switch between lab credit and your key at any time from the credits chip in the menu.'}
         </p>
 
         {credits?.has_own_key && (
@@ -193,13 +196,23 @@ export default function Account() {
                   </div>
                 </>
               )}
-              <button type="button" className="btn-danger ml-auto" onClick={removeKey}>Remove key</button>
+              <div className="ml-auto flex gap-2">
+                {!replacing && <button type="button" className="btn-secondary" onClick={() => setReplacing(true)}>Replace key</button>}
+                <button type="button" className="btn-danger" onClick={removeKey}>Remove key</button>
+              </div>
             </div>
           </div>
         )}
 
-        <form onSubmit={saveKey} className="mt-5 space-y-4">
-          <p className="text-sm font-medium text-ink">{credits?.has_own_key ? 'Replace with a new key' : 'Add a key'}</p>
+        {(!credits?.has_own_key || replacing) && (
+        <form onSubmit={saveKey} className={`mt-5 space-y-4 animate-fade-in ${replacing ? 'rounded-md border border-line p-4' : ''}`}>
+          {replacing && (
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-sm font-medium text-ink">Replace with a new key</p>
+              <button type="button" className="link text-xs" onClick={() => { setReplacing(false); setNewKey(''); setKeyName(''); }}>Cancel</button>
+            </div>
+          )}
+          {replacing && <p className="text-xs text-ink-muted">The new key takes the place of the saved one when you save it.</p>}
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="label" htmlFor="provider">AI provider</label>
@@ -237,7 +250,9 @@ export default function Account() {
           <p className="notice-info text-xs">
             The analysis was tested most with OpenAI&apos;s GPT models. Other providers and models may score some comments differently.
           </p>
+          <p className="text-xs text-ink-muted">The key is stored encrypted and never shown again; only its last four characters are displayed.</p>
         </form>
+        )}
       </section>
 
       <section className="card">

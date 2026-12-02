@@ -257,6 +257,19 @@ AnalysisSource.propTypes = {
   disabled: PropTypes.bool,
 };
 
+/** A titled card, the same as the sections on the Account page. */
+function Section({ title, description, children }) {
+  return (
+    <section className="card">
+      <h2 className="font-serif text-lg font-medium text-ink">{title}</h2>
+      <p className="mt-1 text-sm text-ink-soft">{description}</p>
+      <div className="mt-4">{children}</div>
+    </section>
+  );
+}
+
+Section.propTypes = { title: PropTypes.string.isRequired, description: PropTypes.string.isRequired, children: PropTypes.node };
+
 export default function NewAnalysis() {
   const { isAdmin } = useAuth();
   const navigate = useNavigate();
@@ -338,18 +351,21 @@ export default function NewAnalysis() {
   const needsKey = model !== 'local' && credits?.funding === 'own' && !credits.has_own_key;
 
   return (
-    <div className="page max-w-3xl">
-      <h1 className="page-title">New analysis</h1>
-      <p className="page-subtitle">Upload one course evaluation export. The comments are read, sorted into teaching topics and scored.</p>
+    <div className="page">
+      <div>
+        <h1 className="page-title">New analysis</h1>
+        <p className="page-subtitle">Upload one course evaluation export. The comments are read, sorted into teaching topics and scored.</p>
+      </div>
 
-      <form onSubmit={start} className="card mt-6 space-y-6">
+      <form onSubmit={start} className="mt-6 space-y-6">
         {error && <p className="notice-error animate-fade-in">{error}</p>}
 
-        <div>
+        <Section title="Evaluation file" description="The export from your course evaluation system that holds the students' written comments.">
           <DropZone file={file} onPick={pick} onRemove={remove} disabled={running} invalid={Boolean(fileError)} />
           {fileError && <p className="mt-2 animate-fade-in text-sm text-score-low" role="alert">{fileError}</p>}
-        </div>
+        </Section>
 
+        <Section title="Report details" description="How the report is named in My reports.">
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="label" htmlFor="course">Course</label>
@@ -363,10 +379,13 @@ export default function NewAnalysis() {
             <p className="mt-1 text-xs text-ink-muted">Used to line up terms on the Compare page.</p>
           </div>
         </div>
+        </Section>
 
-        <AnalysisSource credits={credits} isAdmin={isAdmin} model={model} onModel={setModel} onSwitch={switchFunding} disabled={running} />
+        <Section title="AI model" description="What reads and scores the comments, and what pays for it.">
+          <AnalysisSource credits={credits} isAdmin={isAdmin} model={model} onModel={setModel} onSwitch={switchFunding} disabled={running} />
+        </Section>
 
-        <div className="flex flex-wrap items-center gap-3 border-t border-line-soft pt-5">
+        <div className="flex flex-wrap items-center gap-3">
           <button className="btn-primary" disabled={!file || running || needsKey}>{running ? 'Analyzing…' : 'Start analysis'}</button>
           {needsKey ? (
             <Link to="/account" className="link text-sm">Add your API key first</Link>

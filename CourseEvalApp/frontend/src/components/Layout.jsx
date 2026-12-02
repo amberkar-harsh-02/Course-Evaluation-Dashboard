@@ -7,6 +7,7 @@ import { formatScore, scoreTone, shortName } from '../report/model';
 import { CreditsProvider } from '../credits';
 import CreditChip from './CreditChip';
 import JobIndicator from './JobIndicator';
+import Logo from './Logo';
 import { JobsProvider } from '../jobs';
 
 const linkClass = ({ isActive }) =>
@@ -118,7 +119,7 @@ export default function Layout() {
       {/* Phones and small tablets: top bar with a menu */}
       <header className="sticky top-0 z-20 border-b border-line bg-paper md:hidden">
         <div className="flex items-center justify-between px-5 py-3">
-          <p className="font-serif text-lg text-ink">CourseLens</p>
+          <p className="flex items-center gap-2 font-serif text-lg text-ink"><Logo />CourseLens</p>
           <button className="btn-secondary px-3 py-1.5" aria-expanded={menuOpen} aria-controls="mobile-menu" onClick={() => setMenuOpen(!menuOpen)}>
             {menuOpen ? 'Close' : 'Menu'}
           </button>
@@ -127,12 +128,15 @@ export default function Layout() {
         {menuOpen && <div id="mobile-menu" className="max-h-[80vh] animate-fade-in overflow-y-auto border-t border-line"><Navigation /></div>}
       </header>
 
-      <aside className="hidden w-60 shrink-0 flex-col border-r border-line bg-paper md:sticky md:top-0 md:flex md:h-screen">
-        <div className="border-b border-line px-5 py-5">
-          <p className="font-serif text-lg text-ink">CourseLens</p>
-          <p className="text-xs text-ink-muted">Analysis of student feedback</p>
+      {/* The white column runs the full height of the page; the menu inside it stays in view while the page scrolls */}
+      <aside className="hidden w-60 shrink-0 border-r border-line bg-paper md:block">
+        <div className="sticky top-0 flex h-screen flex-col">
+          <div className="border-b border-line px-5 py-5">
+            <p className="flex items-center gap-2 font-serif text-lg text-ink"><Logo />CourseLens</p>
+            <p className="mt-1 text-xs text-ink-muted">Analysis of student feedback</p>
+          </div>
+          <Navigation />
         </div>
-        <Navigation />
       </aside>
       <main className="min-w-0 flex-1">
         {/* Larger screens: a slim bar above every page that always shows what pays for the next analysis */}
