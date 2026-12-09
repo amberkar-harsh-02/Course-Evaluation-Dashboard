@@ -41,7 +41,7 @@ export default function Register() {
   }
 
   return (
-    <AuthShell title="Request access" subtitle="Accounts are activated after an administrator approves them.">
+    <AuthShell title="Sign up" subtitle="Accounts are activated after an administrator approves them.">
       <form onSubmit={submit} className="space-y-4">
         {error && <p className="notice-error">{error}</p>}
         <div>
@@ -65,10 +65,10 @@ export default function Register() {
           <label className="label" htmlFor="confirm">Repeat password</label>
           <input id="confirm" className="input" type="password" autoComplete="new-password" required value={form.confirm} onChange={update('confirm')} />
         </div>
-        <button className="btn-primary w-full" disabled={busy}>{busy ? 'Sending…' : 'Request access'}</button>
+        <button className="btn-primary w-full" disabled={busy}>{busy ? 'Sending…' : 'Sign up'}</button>
       </form>
       <p className="mt-6 text-sm text-ink-soft">
-        Already approved? <Link to="/login" className="font-medium text-accent hover:underline">Sign in</Link>
+        Already approved? <Link to="/login" className="font-medium text-accent hover:underline">Log in</Link>
       </p>
       <p className="mt-2 text-sm text-ink-soft">
         Not sure yet? <Link to="/demo" className="font-medium text-accent hover:underline">Try the demo</Link> first.

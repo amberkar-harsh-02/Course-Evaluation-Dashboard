@@ -28,7 +28,7 @@ export default function Login() {
   };
 
   return (
-    <AuthShell title="Sign in" subtitle="Use the email you registered with.">
+    <AuthShell title="Log in" subtitle="Use the email you signed up with.">
       <form onSubmit={submit} className="space-y-4">
         {error && <p className="notice-error">{error}</p>}
         <div>
@@ -39,10 +39,10 @@ export default function Login() {
           <label className="label" htmlFor="password">Password</label>
           <input id="password" className="input" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
         </div>
-        <button className="btn-primary w-full" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+        <button className="btn-primary w-full" disabled={busy}>{busy ? 'Logging in…' : 'Log in'}</button>
       </form>
       <p className="mt-6 text-sm text-ink-soft">
-        No account yet? <Link to="/register" className="font-medium text-accent hover:underline">Request access</Link>
+        No account yet? <Link to="/register" className="font-medium text-accent hover:underline">Sign up</Link>
       </p>
       <p className="mt-2 text-sm text-ink-soft">
         New here? <Link to="/welcome" className="font-medium text-accent hover:underline">See what CourseLens does</Link> or try the <Link to="/demo" className="font-medium text-accent hover:underline">demo</Link>.

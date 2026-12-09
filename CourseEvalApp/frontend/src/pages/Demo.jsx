@@ -28,7 +28,7 @@ export default function Demo() {
             <strong className="font-medium">This is a demo report on made-up comments.</strong>{' '}
             <span className="text-ink-soft">Switch the chart, open a topic, search the comments or ignore one. Nothing is saved.</span>
           </p>
-          {!user && <Link to="/register" className="link font-medium">Request access to analyze your own course</Link>}
+          {!user && <Link to="/register" className="link font-medium">Sign up to analyze your own course</Link>}
         </div>
       </div>
 

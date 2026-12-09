@@ -14,14 +14,13 @@ export default function PublicHeader({ onDemo = false }) {
           <Logo />CourseLens
         </Link>
         <nav className="flex flex-wrap items-center gap-2 text-sm" aria-label="Site">
-          {/* On phones the hero already offers the demo, so the bar keeps just sign-in and the theme */}
-          {!onDemo && <Link to="/demo" className="btn-secondary hidden px-3 py-1.5 sm:inline-flex">Try the demo</Link>}
+          {!onDemo && <Link to="/demo" className="btn-secondary px-3 py-1.5">Try the demo</Link>}
           {user ? (
             <Link to="/" className="btn-primary px-3 py-1.5">Go to My reports</Link>
           ) : (
             <>
-              <Link to="/login" className="btn-secondary px-3 py-1.5">Sign in</Link>
-              <Link to="/register" className="btn-primary px-3 py-1.5">Request access</Link>
+              <Link to="/login" className="btn-secondary px-3 py-1.5">Log in</Link>
+              <Link to="/register" className="btn-primary px-3 py-1.5">Sign up</Link>
             </>
           )}
           <ThemeToggle className="ml-1" />

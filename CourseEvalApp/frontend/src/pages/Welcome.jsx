@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import PropTypes from 'prop-types';
 import PublicHeader from '../components/PublicHeader';
-import { useAuth } from '../auth';
 
 // Screenshots of this site with the demo's made-up data (src/assets/welcome). Missing files are skipped.
 const SHOTS = Object.fromEntries(
@@ -34,20 +33,6 @@ function Shot({ name, alt, className = '' }) {
 Shot.propTypes = { name: PropTypes.string.isRequired, alt: PropTypes.string.isRequired, className: PropTypes.string };
 
 export default function Welcome() {
-  const { user } = useAuth();
-  const actions = (
-    <div className="flex flex-wrap gap-3">
-      <Link to="/demo" className="btn-primary">Try the demo</Link>
-      {user ? (
-        <Link to="/" className="btn-secondary">Go to My reports</Link>
-      ) : (
-        <>
-          <Link to="/register" className="btn-secondary">Request access</Link>
-          <Link to="/login" className="btn-secondary">Sign in</Link>
-        </>
-      )}
-    </div>
-  );
 
   return (
     <div className="min-h-screen bg-page">
@@ -63,8 +48,6 @@ export default function Welcome() {
               CourseLens sorts your students&apos; open-ended comments into teaching topics, scores each topic, and keeps
               every comment one click away, so you can see what is working and what to change.
             </p>
-            <div className="mt-8">{actions}</div>
-            <p className="mt-4 text-sm text-ink-muted">The demo uses a made-up course. No account needed.</p>
           </div>
           <Shot name="overview" alt="A CourseLens report: the overall grade, a bar chart of twelve topics and topic cards" className="lg:translate-x-4" />
         </section>
@@ -106,7 +89,7 @@ export default function Welcome() {
             <h2 id="who-title" className="font-serif text-2xl font-medium text-ink">Who can use it</h2>
             <p className="mt-3 text-sm leading-relaxed text-ink-soft">
               CourseLens is built at California State University, Monterey Bay for instructors of large courses.
-              Request an account with your university email; an administrator approves it, and you can start
+              Sign up with your university email; an administrator approves the account, and you can start
               uploading right away.
             </p>
           </div>
@@ -122,8 +105,10 @@ export default function Welcome() {
 
         <section className="mb-16 rounded-md border border-line bg-paper px-6 py-10 text-center sm:px-10">
           <h2 className="font-serif text-2xl font-medium text-ink">See it on a sample course</h2>
-          <p className="mx-auto mt-2 max-w-xl text-sm text-ink-soft">Open the demo report, click through the topics and comments, then request access when you are ready.</p>
-          <div className="mt-6 flex justify-center">{actions}</div>
+          <p className="mx-auto mt-2 max-w-xl text-sm text-ink-soft">Open a demo report on a made-up course and click through the topics and comments. No account needed.</p>
+          <div className="mt-6 flex justify-center">
+            <Link to="/demo" className="btn-primary px-7 py-3 text-base">Try the demo</Link>
+          </div>
         </section>
       </main>
     </div>
