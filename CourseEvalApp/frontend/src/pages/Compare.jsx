@@ -17,6 +17,15 @@ function Change({ value, muted = false }) {
 
 Change.propTypes = { value: PropTypes.number, muted: PropTypes.bool };
 
+// Indexes of the highest value in a row; none when fewer than two values exist or all are equal
+function highestIn(values) {
+  const known = values.filter((v) => v !== null && v !== undefined);
+  if (known.length < 2) return new Set();
+  const max = Math.max(...known);
+  if (known.every((v) => v === max)) return new Set();
+  return new Set(values.flatMap((v, i) => (v === max ? [i] : [])));
+}
+
 
 export default function Compare() {
   const [params] = useSearchParams();
@@ -58,6 +67,9 @@ export default function Compare() {
     return row;
   });
   const hasPace = reports.some((r) => r.pace_directions);
+  // A single first-to-last change only reads clearly for two reports; with more, the trend chart shows the path
+  const twoReports = reports.length === 2;
+  const overallHigh = highestIn(reports.map((r) => r.overall_score));
   const toggleTopic = (topic) => setChartTopics((current) => (
     current.includes(topic) ? current.filter((t) => t !== topic) : [...current, topic].slice(-5)
   ));
@@ -134,7 +146,7 @@ export default function Compare() {
       <section className="card overflow-x-auto p-0">
         <div className="px-6 pt-5">
           <h2 className="font-serif text-lg font-medium text-ink">Scores by topic</h2>
-          <p className="mt-1 text-sm text-ink-muted">Average rubric score (1–5). <span className="text-ink-muted">Grey</span> means fewer than 5 scored comments.</p>
+          <p className="mt-1 text-sm text-ink-muted">Average rubric score (1–5). The highest score in each row is in bold. * means fewer than 5 scored comments.</p>
         </div>
         <table className="table mt-3">
           <thead>
@@ -142,17 +154,21 @@ export default function Compare() {
               <th className="w-10"><span className="sr-only">Show in chart</span></th>
               <th>Topic</th>
               {reports.map((r) => <th key={r.id} className="text-right">{label(r)}</th>)}
-              <th className="text-right">Change</th>
+              {twoReports && <th className="text-right">Change</th>}
             </tr>
           </thead>
           <tbody>
-            <tr className="bg-page font-medium">
+            <tr className="bg-page">
               <td />
-              <td>Overall</td>
-              {reports.map((r) => <td key={r.id} className="text-right tabular-nums">{fmt(r.overall_score)}</td>)}
-              <td className="text-right"><Change value={data.overall_change} /></td>
+              <td className="font-medium">Overall</td>
+              {reports.map((r, i) => (
+                <td key={r.id} className={`text-right tabular-nums ${overallHigh.has(i) ? 'font-semibold text-ink' : ''}`}>{fmt(r.overall_score)}</td>
+              ))}
+              {twoReports && <td className="text-right"><Change value={data.overall_change} /></td>}
             </tr>
-            {data.topics.map((row) => (
+            {data.topics.map((row) => {
+              const high = highestIn(row.cells.map((cell) => cell?.average_score));
+              return (
               <tr key={row.topic}>
                 <td>
                   <input
@@ -165,20 +181,22 @@ export default function Compare() {
                 </td>
                 <td>{row.topic}</td>
                 {row.cells.map((cell, i) => (
-                  <td key={reports[i].id} className={`text-right tabular-nums ${cell?.low_sample ? 'text-ink-muted' : ''}`}
+                  <td key={reports[i].id} className={`text-right tabular-nums ${high.has(i) ? 'font-semibold text-ink' : ''}`}
                       title={cell ? `${cell.scored_comments} scored comments` : 'Not in this report'}>
                     {fmt(cell?.average_score)}
+                    {cell?.low_sample && cell.average_score != null && <sup className="ml-0.5 text-ink-muted" aria-label="fewer than 5 scored comments">*</sup>}
                   </td>
                 ))}
-                <td className="text-right"><Change value={row.change} muted={!row.change_is_reliable} /></td>
+                {twoReports && <td className="text-right"><Change value={row.change} muted={!row.change_is_reliable} /></td>}
               </tr>
-            ))}
+              );
+            })}
             {reports.some((r) => r.general_sentiment != null) && (
               <tr>
                 <td />
                 <td className="text-ink-soft">General praise or criticism (no specific topic)</td>
                 {reports.map((r) => <td key={r.id} className="text-right tabular-nums text-ink-soft">{fmt(r.general_sentiment)}</td>)}
-                <td />
+                {twoReports && <td />}
               </tr>
             )}
           </tbody>
@@ -220,17 +238,22 @@ export default function Compare() {
               <tr>
                 <th>Question</th>
                 {reports.map((r) => <th key={r.id} className="text-right">{label(r)}</th>)}
-                <th className="text-right">Change</th>
+                {twoReports && <th className="text-right">Change</th>}
               </tr>
             </thead>
             <tbody>
-              {data.ratings.map((row) => (
-                <tr key={row.question}>
-                  <td className="max-w-md">{row.question}</td>
-                  {row.means.map((mean, i) => <td key={reports[i].id} className="text-right tabular-nums">{fmt(mean)}</td>)}
-                  <td className="text-right"><Change value={row.change} /></td>
-                </tr>
-              ))}
+              {data.ratings.map((row) => {
+                const high = highestIn(row.means);
+                return (
+                  <tr key={row.question}>
+                    <td className="max-w-md">{row.question}</td>
+                    {row.means.map((mean, i) => (
+                      <td key={reports[i].id} className={`text-right tabular-nums ${high.has(i) ? 'font-semibold text-ink' : ''}`}>{fmt(mean)}</td>
+                    ))}
+                    {twoReports && <td className="text-right"><Change value={row.change} /></td>}
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </section>

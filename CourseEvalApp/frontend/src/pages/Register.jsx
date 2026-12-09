@@ -70,6 +70,9 @@ export default function Register() {
       <p className="mt-6 text-sm text-ink-soft">
         Already approved? <Link to="/login" className="font-medium text-accent hover:underline">Sign in</Link>
       </p>
+      <p className="mt-2 text-sm text-ink-soft">
+        Not sure yet? <Link to="/demo" className="font-medium text-accent hover:underline">Try the demo</Link> first.
+      </p>
     </AuthShell>
   );
 }

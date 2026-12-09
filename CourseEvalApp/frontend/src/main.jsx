@@ -24,12 +24,15 @@ import Account from './pages/Account';
 import AdminUsers from './pages/AdminUsers';
 import AdminUsage from './pages/AdminUsage';
 import Guide from './pages/Guide';
+import Welcome from './pages/Welcome';
+import Demo from './pages/Demo';
 
 function RequireAuth({ children, admin = false }) {
   const { user, loading } = useAuth();
   const location = useLocation();
   if (loading) return <div className="p-8 text-sm text-ink-muted">Loading…</div>;
-  if (!user) return <Navigate to="/login" replace />;
+  // Signed-out visitors first see what CourseLens is, with a demo, before signing in
+  if (!user) return <Navigate to="/welcome" replace />;
   if (admin && user.role !== 'admin') return <Navigate to="/" replace />;
   // A professor's first visit opens the Guide; the Guide records that it was seen
   if (user.role !== 'admin' && !user.guide_seen_at && location.pathname !== '/guide') return <Navigate to="/guide" replace />;
@@ -47,6 +50,8 @@ createRoot(document.getElementById('root')).render(
       <AuthProvider>
         <Toaster position="bottom-right" toastOptions={{ className: 'text-sm' }} />
         <Routes>
+          <Route path="/welcome" element={<Welcome />} />
+          <Route path="/demo" element={<Demo />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/" element={<RequireAuth><ReportNavProvider><Layout /></ReportNavProvider></RequireAuth>}>

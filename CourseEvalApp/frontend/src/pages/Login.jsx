@@ -44,6 +44,9 @@ export default function Login() {
       <p className="mt-6 text-sm text-ink-soft">
         No account yet? <Link to="/register" className="font-medium text-accent hover:underline">Request access</Link>
       </p>
+      <p className="mt-2 text-sm text-ink-soft">
+        New here? <Link to="/welcome" className="font-medium text-accent hover:underline">See what CourseLens does</Link> or try the <Link to="/demo" className="font-medium text-accent hover:underline">demo</Link>.
+      </p>
     </AuthShell>
   );
 }
