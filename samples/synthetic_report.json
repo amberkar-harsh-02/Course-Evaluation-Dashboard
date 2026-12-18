@@ -1,0 +1,855 @@
+{
+  "course_id": "synthetic_CHEM101_Fall2026",
+  "overall_score": 3.87,
+  "category_scores": [
+    {
+      "category": "Course organization and structure",
+      "average_score": 3.6,
+      "comment_count": 5
+    },
+    {
+      "category": "Pace",
+      "average_score": 3,
+      "comment_count": 6
+    },
+    {
+      "category": "Workload",
+      "average_score": 2.83,
+      "comment_count": 6
+    },
+    {
+      "category": "Student engagement and participation",
+      "average_score": 4.2,
+      "comment_count": 5
+    },
+    {
+      "category": "Clarity of explanations",
+      "average_score": 4,
+      "comment_count": 5
+    },
+    {
+      "category": "Effectiveness of assignments",
+      "average_score": 4.6,
+      "comment_count": 6
+    },
+    {
+      "category": "Classroom atmosphere",
+      "average_score": 4.8,
+      "comment_count": 5
+    },
+    {
+      "category": "Instructor's communication and availability",
+      "average_score": 4.2,
+      "comment_count": 5
+    },
+    {
+      "category": "Inclusivity and sense of belonging",
+      "average_score": 4.25,
+      "comment_count": 4
+    },
+    {
+      "category": "Assessment",
+      "average_score": 3.67,
+      "comment_count": 6
+    },
+    {
+      "category": "Grading and feedback",
+      "average_score": 3.8,
+      "comment_count": 5
+    },
+    {
+      "category": "Learning resources and materials",
+      "average_score": 3.83,
+      "comment_count": 6
+    }
+  ],
+  "topic_summaries": [
+    {
+      "topic": "Course organization and structure",
+      "summary": "Comments praise the clear Canvas setup and the way units build on each other, while some point to overlapping due dates and instructions that did not match the slides."
+    },
+    {
+      "topic": "Pace",
+      "summary": "Most pace concerns are about the stoichiometry weeks and a rushed end of term with kinetics; others found the pace about right, and a few found the review weeks slow."
+    },
+    {
+      "topic": "Workload",
+      "summary": "Students describe the weekly problem sets as long but useful, with some saying the homework load was too heavy alongside lab reports."
+    },
+    {
+      "topic": "Student engagement and participation",
+      "summary": "Clicker questions, group worksheets and class demonstrations kept students involved, though some felt a few students dominated discussions."
+    },
+    {
+      "topic": "Clarity of explanations",
+      "summary": "Worked examples and everyday analogies are praised; equilibrium and the gas laws are named as harder to follow."
+    },
+    {
+      "topic": "Effectiveness of assignments",
+      "summary": "Problem sets, worksheets, quizzes and the online homework are seen as good preparation for the exams."
+    },
+    {
+      "topic": "Classroom atmosphere",
+      "summary": "Students felt comfortable asking questions and describe the class as welcoming and patient."
+    },
+    {
+      "topic": "Instructor's communication and availability",
+      "summary": "Office hours, fast email replies and time after class are appreciated; exam-room announcements sometimes came late."
+    },
+    {
+      "topic": "Inclusivity and sense of belonging",
+      "summary": "Comments mention a welcoming class for transfer students and inclusive examples, with one concern about who speaks in discussions."
+    },
+    {
+      "topic": "Assessment",
+      "summary": "Exams and practice exams are generally seen as fair and aligned with lectures, but some midterm questions and the length of the final are criticized."
+    },
+    {
+      "topic": "Grading and feedback",
+      "summary": "Quick exam feedback and fair partial credit are praised, while lab report grading varied between TAs."
+    },
+    {
+      "topic": "Learning resources and materials",
+      "summary": "Lecture recordings, slides and the practice exams are valued; the lab manual is described as confusing."
+    },
+    {
+      "topic": "None of the above / Other",
+      "summary": "General remarks without a specific teaching topic."
+    }
+  ],
+  "categories": [
+    {
+      "topic": "Course organization and structure",
+      "average_score": 3.6,
+      "comment_count": 5,
+      "scored_comment_count": 5,
+      "reliability": "reliable",
+      "comments": [
+        {
+          "feedback": "The lab manual was confusing, and some instructions contradicted the lecture slides.",
+          "question": "What could be improved in this course?",
+          "score": 2,
+          "sentiment": "negative",
+          "confidence": 0.85,
+          "evidence_quote": "instructions contradicted the lecture slides",
+          "reasoning": ""
+        },
+        {
+          "feedback": "Canvas was well organized and deadlines were always clear.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 5,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "deadlines were always clear",
+          "reasoning": ""
+        },
+        {
+          "feedback": "Lectures moved slowly at the start of the term and then rushed at the end.",
+          "question": "What could be improved in this course?",
+          "score": 3,
+          "sentiment": "neutral",
+          "confidence": 0.85,
+          "evidence_quote": "slowly at the start of the term",
+          "reasoning": ""
+        },
+        {
+          "feedback": "Homework due dates sometimes overlapped with lab reports.",
+          "question": "What could be improved in this course?",
+          "score": 3,
+          "sentiment": "neutral",
+          "confidence": 0.85,
+          "evidence_quote": "due dates sometimes overlapped",
+          "reasoning": ""
+        },
+        {
+          "feedback": "The course was well structured; each unit built on the last.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 5,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "each unit built on the last",
+          "reasoning": ""
+        }
+      ]
+    },
+    {
+      "topic": "Pace",
+      "average_score": 3,
+      "comment_count": 6,
+      "scored_comment_count": 6,
+      "reliability": "reliable",
+      "comments": [
+        {
+          "feedback": "Stoichiometry lectures went way too fast; I couldn't keep up after week 4.",
+          "question": "What could be improved in this course?",
+          "score": 2,
+          "sentiment": "negative",
+          "confidence": 0.85,
+          "evidence_quote": "went way too fast",
+          "reasoning": "",
+          "direction": "too_fast"
+        },
+        {
+          "feedback": "The pace was fine for me; I never felt rushed.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 5,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "never felt rushed",
+          "reasoning": "",
+          "direction": "appropriate"
+        },
+        {
+          "feedback": "Lectures moved slowly at the start of the term and then rushed at the end.",
+          "question": "What could be improved in this course?",
+          "score": 2,
+          "sentiment": "negative",
+          "confidence": 0.85,
+          "evidence_quote": "rushed at the end",
+          "reasoning": "",
+          "direction": "too_fast"
+        },
+        {
+          "feedback": "The pace was a bit slow during the review weeks.",
+          "question": "What could be improved in this course?",
+          "score": 3,
+          "sentiment": "neutral",
+          "confidence": 0.85,
+          "evidence_quote": "a bit slow during the review weeks",
+          "reasoning": "",
+          "direction": "too_slow"
+        },
+        {
+          "feedback": "We rushed through kinetics in the last two weeks.",
+          "question": "What could be improved in this course?",
+          "score": 2,
+          "sentiment": "negative",
+          "confidence": 0.85,
+          "evidence_quote": "rushed through kinetics",
+          "reasoning": "",
+          "direction": "too_fast"
+        },
+        {
+          "feedback": "The pace was about right for most of the term.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 4,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "about right for most of the term",
+          "reasoning": "",
+          "direction": "appropriate"
+        }
+      ],
+      "direction_counts": {
+        "too_fast": 3,
+        "too_slow": 1,
+        "appropriate": 2
+      }
+    },
+    {
+      "topic": "Workload",
+      "average_score": 2.83,
+      "comment_count": 6,
+      "scored_comment_count": 6,
+      "reliability": "reliable",
+      "comments": [
+        {
+          "feedback": "Weekly problem sets were long, but they really prepared me for the exams.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 3,
+          "sentiment": "neutral",
+          "confidence": 0.85,
+          "evidence_quote": "Weekly problem sets were long",
+          "reasoning": ""
+        },
+        {
+          "feedback": "Too much homework for a four-unit class.",
+          "question": "What could be improved in this course?",
+          "score": 2,
+          "sentiment": "negative",
+          "confidence": 0.85,
+          "evidence_quote": "Too much homework",
+          "reasoning": ""
+        },
+        {
+          "feedback": "Homework due dates sometimes overlapped with lab reports.",
+          "question": "What could be improved in this course?",
+          "score": 2,
+          "sentiment": "negative",
+          "confidence": 0.85,
+          "evidence_quote": "overlapped with lab reports",
+          "reasoning": ""
+        },
+        {
+          "feedback": "The amount of reading was manageable.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 4,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "manageable",
+          "reasoning": ""
+        },
+        {
+          "feedback": "Some weeks the workload was heavy, especially around midterms.",
+          "question": "What could be improved in this course?",
+          "score": 2,
+          "sentiment": "negative",
+          "confidence": 0.85,
+          "evidence_quote": "the workload was heavy",
+          "reasoning": ""
+        },
+        {
+          "feedback": "The workload was fair for the number of units.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 4,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "fair for the number of units",
+          "reasoning": ""
+        }
+      ]
+    },
+    {
+      "topic": "Student engagement and participation",
+      "average_score": 4.2,
+      "comment_count": 5,
+      "scored_comment_count": 5,
+      "reliability": "reliable",
+      "comments": [
+        {
+          "feedback": "Clicker questions kept me awake and made me participate.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 5,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "made me participate",
+          "reasoning": ""
+        },
+        {
+          "feedback": "The group worksheets in class were the best part.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 5,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "group worksheets in class",
+          "reasoning": ""
+        },
+        {
+          "feedback": "The TA discussion sections were useful for going over hard problems.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 4,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "going over hard problems",
+          "reasoning": ""
+        },
+        {
+          "feedback": "Class discussions were dominated by a few students.",
+          "question": "What could be improved in this course?",
+          "score": 2,
+          "sentiment": "negative",
+          "confidence": 0.85,
+          "evidence_quote": "dominated by a few students",
+          "reasoning": ""
+        },
+        {
+          "feedback": "The demonstrations at the start of class made me curious about the topic.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 5,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "made me curious",
+          "reasoning": ""
+        }
+      ]
+    },
+    {
+      "topic": "Clarity of explanations",
+      "average_score": 4,
+      "comment_count": 5,
+      "scored_comment_count": 5,
+      "reliability": "reliable",
+      "comments": [
+        {
+          "feedback": "The lectures were clear and she always worked an example before moving on.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 5,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "always worked an example before moving on",
+          "reasoning": ""
+        },
+        {
+          "feedback": "The explanations of equilibrium were hard to follow.",
+          "question": "What could be improved in this course?",
+          "score": 2,
+          "sentiment": "negative",
+          "confidence": 0.85,
+          "evidence_quote": "hard to follow",
+          "reasoning": ""
+        },
+        {
+          "feedback": "She explained thermodynamics with everyday examples, which helped a lot.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 5,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "everyday examples",
+          "reasoning": ""
+        },
+        {
+          "feedback": "I wish there were more worked examples for the gas laws.",
+          "question": "What could be improved in this course?",
+          "score": 3,
+          "sentiment": "neutral",
+          "confidence": 0.85,
+          "evidence_quote": "more worked examples",
+          "reasoning": ""
+        },
+        {
+          "feedback": "Her explanations of molecular geometry were the clearest I've had.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 5,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "the clearest I've had",
+          "reasoning": ""
+        }
+      ]
+    },
+    {
+      "topic": "Effectiveness of assignments",
+      "average_score": 4.6,
+      "comment_count": 6,
+      "scored_comment_count": 5,
+      "reliability": "reliable",
+      "comments": [
+        {
+          "feedback": "Weekly problem sets were long, but they really prepared me for the exams.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 5,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "really prepared me for the exams",
+          "reasoning": ""
+        },
+        {
+          "feedback": "The group worksheets in class were the best part.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 5,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "were the best part",
+          "reasoning": ""
+        },
+        {
+          "feedback": "The online homework gave instant feedback, which helped me fix mistakes.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 5,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "helped me fix mistakes",
+          "reasoning": ""
+        },
+        {
+          "feedback": "Labs",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": "",
+          "sentiment": "neutral",
+          "confidence": 0.85,
+          "evidence_quote": "Labs",
+          "reasoning": ""
+        },
+        {
+          "feedback": "Weekly quizzes helped me stay on track.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 4,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "helped me stay on track",
+          "reasoning": ""
+        },
+        {
+          "feedback": "The lab write-ups taught me how to explain my results.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 4,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "taught me how to explain my results",
+          "reasoning": ""
+        }
+      ]
+    },
+    {
+      "topic": "Classroom atmosphere",
+      "average_score": 4.8,
+      "comment_count": 5,
+      "scored_comment_count": 5,
+      "reliability": "reliable",
+      "comments": [
+        {
+          "feedback": "I felt comfortable asking questions even when they seemed basic.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 5,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "felt comfortable asking questions",
+          "reasoning": ""
+        },
+        {
+          "feedback": "She made everyone feel welcome, including transfer students.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 5,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "made everyone feel welcome",
+          "reasoning": ""
+        },
+        {
+          "feedback": "A very approachable and patient professor.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 5,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "patient professor",
+          "reasoning": ""
+        },
+        {
+          "feedback": "The demonstrations at the start of class made me curious about the topic.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 4,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "demonstrations at the start of class",
+          "reasoning": ""
+        },
+        {
+          "feedback": "The class felt relaxed and friendly, even in a big lecture hall.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 5,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "relaxed and friendly",
+          "reasoning": ""
+        }
+      ]
+    },
+    {
+      "topic": "Instructor's communication and availability",
+      "average_score": 4.2,
+      "comment_count": 5,
+      "scored_comment_count": 5,
+      "reliability": "reliable",
+      "comments": [
+        {
+          "feedback": "Office hours were really helpful and she answered emails within a day.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 5,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "answered emails within a day",
+          "reasoning": ""
+        },
+        {
+          "feedback": "Always available after class to talk through problems.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 5,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "Always available after class",
+          "reasoning": ""
+        },
+        {
+          "feedback": "Announcements about exam rooms were sometimes posted late.",
+          "question": "What could be improved in this course?",
+          "score": 2,
+          "sentiment": "negative",
+          "confidence": 0.85,
+          "evidence_quote": "sometimes posted late",
+          "reasoning": ""
+        },
+        {
+          "feedback": "A very approachable and patient professor.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 4,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "approachable",
+          "reasoning": ""
+        },
+        {
+          "feedback": "She replied to discussion posts quickly.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 5,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "replied to discussion posts quickly",
+          "reasoning": ""
+        }
+      ]
+    },
+    {
+      "topic": "Inclusivity and sense of belonging",
+      "average_score": 4.25,
+      "comment_count": 4,
+      "scored_comment_count": 4,
+      "reliability": "low_sample",
+      "comments": [
+        {
+          "feedback": "I felt comfortable asking questions even when they seemed basic.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 4,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "even when they seemed basic",
+          "reasoning": ""
+        },
+        {
+          "feedback": "She made everyone feel welcome, including transfer students.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 5,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "including transfer students",
+          "reasoning": ""
+        },
+        {
+          "feedback": "Class discussions were dominated by a few students.",
+          "question": "What could be improved in this course?",
+          "score": 3,
+          "sentiment": "neutral",
+          "confidence": 0.85,
+          "evidence_quote": "dominated by a few students",
+          "reasoning": ""
+        },
+        {
+          "feedback": "She used examples that reflected students from different backgrounds.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 5,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "students from different backgrounds",
+          "reasoning": ""
+        }
+      ]
+    },
+    {
+      "topic": "Assessment",
+      "average_score": 3.67,
+      "comment_count": 6,
+      "scored_comment_count": 6,
+      "reliability": "reliable",
+      "comments": [
+        {
+          "feedback": "Weekly problem sets were long, but they really prepared me for the exams.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 4,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "prepared me for the exams",
+          "reasoning": ""
+        },
+        {
+          "feedback": "The midterms had questions on things we never practiced.",
+          "question": "What could be improved in this course?",
+          "score": 2,
+          "sentiment": "negative",
+          "confidence": 0.85,
+          "evidence_quote": "questions on things we never practiced",
+          "reasoning": ""
+        },
+        {
+          "feedback": "The practice exams were very similar to the real ones, which felt fair.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 5,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "very similar to the real ones",
+          "reasoning": ""
+        },
+        {
+          "feedback": "The final exam was long and I ran out of time.",
+          "question": "What could be improved in this course?",
+          "score": 2,
+          "sentiment": "negative",
+          "confidence": 0.85,
+          "evidence_quote": "ran out of time",
+          "reasoning": ""
+        },
+        {
+          "feedback": "The exams matched what was taught in lecture.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 5,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "matched what was taught",
+          "reasoning": ""
+        },
+        {
+          "feedback": "Weekly quizzes helped me stay on track.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 4,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "Weekly quizzes",
+          "reasoning": ""
+        }
+      ]
+    },
+    {
+      "topic": "Grading and feedback",
+      "average_score": 3.8,
+      "comment_count": 5,
+      "scored_comment_count": 5,
+      "reliability": "reliable",
+      "comments": [
+        {
+          "feedback": "Grading on the lab reports was inconsistent between TAs.",
+          "question": "What could be improved in this course?",
+          "score": 2,
+          "sentiment": "negative",
+          "confidence": 0.85,
+          "evidence_quote": "inconsistent between TAs",
+          "reasoning": ""
+        },
+        {
+          "feedback": "Exam feedback came back quickly and the answer keys helped.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 4,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "came back quickly",
+          "reasoning": ""
+        },
+        {
+          "feedback": "The online homework gave instant feedback, which helped me fix mistakes.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 4,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "gave instant feedback",
+          "reasoning": ""
+        },
+        {
+          "feedback": "Partial credit on exams was generous and fair.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 5,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "generous and fair",
+          "reasoning": ""
+        },
+        {
+          "feedback": "Regrade requests were handled quickly and fairly.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 4,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "handled quickly and fairly",
+          "reasoning": ""
+        }
+      ]
+    },
+    {
+      "topic": "Learning resources and materials",
+      "average_score": 3.83,
+      "comment_count": 6,
+      "scored_comment_count": 6,
+      "reliability": "reliable",
+      "comments": [
+        {
+          "feedback": "The lab manual was confusing, and some instructions contradicted the lecture slides.",
+          "question": "What could be improved in this course?",
+          "score": 2,
+          "sentiment": "negative",
+          "confidence": 0.85,
+          "evidence_quote": "The lab manual was confusing",
+          "reasoning": ""
+        },
+        {
+          "feedback": "The posted lecture recordings saved me before every exam.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 5,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "posted lecture recordings saved me",
+          "reasoning": ""
+        },
+        {
+          "feedback": "The practice exams were very similar to the real ones, which felt fair.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 4,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "The practice exams",
+          "reasoning": ""
+        },
+        {
+          "feedback": "The TA discussion sections were useful for going over hard problems.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 4,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "TA discussion sections were useful",
+          "reasoning": ""
+        },
+        {
+          "feedback": "Lecture slides were posted before class, so I could take notes on them.",
+          "question": "What did the instructor do that most helped your learning?",
+          "score": 5,
+          "sentiment": "positive",
+          "confidence": 0.85,
+          "evidence_quote": "posted before class",
+          "reasoning": ""
+        },
+        {
+          "feedback": "I wish there were more worked examples for the gas laws.",
+          "question": "What could be improved in this course?",
+          "score": 3,
+          "sentiment": "neutral",
+          "confidence": 0.85,
+          "evidence_quote": "more worked examples for the gas laws",
+          "reasoning": ""
+        }
+      ]
+    },
+    {
+      "topic": "None of the above / Other",
+      "average_score": null,
+      "comment_count": 3,
+      "scored_comment_count": 0,
+      "reliability": "",
+      "comments": [
+        {
+          "feedback": "Great class!",
+          "question": "Any other comments?",
+          "score": "",
+          "sentiment": "",
+          "reasoning": "Generic comment; no rubric score."
+        },
+        {
+          "feedback": "No comments.",
+          "question": "Any other comments?",
+          "score": "",
+          "sentiment": "",
+          "reasoning": "Generic comment; no rubric score."
+        },
+        {
+          "feedback": "I like chemistry a lot more after this course.",
+          "question": "Any other comments?",
+          "score": "",
+          "sentiment": "",
+          "reasoning": "Generic comment; no rubric score."
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "processed_comments": 51,
+    "warnings": [
+      "Synthetic sample: every comment in this file was invented for illustration. None comes from a real course evaluation."
+    ],
+    "synthetic": true
+  },
+  "model": "synthetic"
+}

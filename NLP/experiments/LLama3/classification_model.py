@@ -30,7 +30,7 @@ TOPICS:
 
 RULES:
 1. Assign to ALL applicable topics (can be 1 or more).
-2. Generic praise only (e.g., "Best professor ever", "Eric Wu is my goat") → "{OTHER_LABEL}" ONLY.
+2. Generic praise only (e.g., "Best professor ever", "My professor is the GOAT") → "{OTHER_LABEL}" ONLY.
 3. Return ONLY valid JSON, no markdown.
 
 FEEDBACK: "{feedback}"

@@ -43,7 +43,7 @@ ALLOWED TOPICS:
 
 RULES:
 1. Assign to ALL applicable topics (can be 1 or multiple).
-2. If a comment is generic praise with no substance (e.g., "Best professor ever", "Eric Wu is my goat"), assign ONLY to "{OTHER_LABEL}". Do NOT assign to any other topic if "{OTHER_LABEL}" is selected.
+2. If a comment is generic praise with no substance (e.g., "Best professor ever", "My professor is the GOAT"), assign ONLY to "{OTHER_LABEL}". Do NOT assign to any other topic if "{OTHER_LABEL}" is selected.
 3. Topic names must be exact matches from the list above.
 4. Return ONLY valid JSON with this schema: {{"topics": ["Topic 1", "Topic 2"]}}
 5. Do not include markdown, explanations, or extra text.

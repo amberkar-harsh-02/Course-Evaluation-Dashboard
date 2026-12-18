@@ -43,7 +43,7 @@ data = [
     ("Response Count 226", 0),
     ("Response Ratio 73.38%", 0),
     ("CST 311 (02): Intro to Computer Networks", 0),
-    ("26-Spring | Cao Thang Bui", 0),
+    ("26-Spring | Jordan Lee", 0),
     
     # ==========================================
     # NOISE (0) : MULTIPLE CHOICE SCALES & REPEATING HEADER ARTIFACTS
@@ -85,40 +85,41 @@ data = [
     # ==========================================
     # COMMENTS (1) : HIGHLY SPECIFIC CS/CHEM FEEDBACK
     # ==========================================
-    ("Only thing I would change is if the professor Bui would stop reading directly off of the slides, and make the class a bit more engaging", 1),
-    ("He always make sure that all confusion is gone before completing any interaction with a student", 1),
-    ("Doesn't give feedback on programming assignments.", 1),
-    ("I enjoy the wireshark scavenger hunts, and the hands-on learning experiences with the programming assignments that create a server and client.", 1),
-    ("I think that the classes would be more interactive if it wasn't just a slide based class, but still very easy to follow along with Dr.", 1),
-    ("Favorite CS teacher I've had so far", 1),
-    ("Great slides and resources", 1),
-    ("Usually ahead of scheudle", 1),
-    ("Eric Wu is a HUGE step up from the last professor who taught chemistry.", 1),
-    ("I felt like Ramachandran really cared about the students doing well and provided all of us ample opportunity to supplement when we were struggling.", 1),
-    ("The programming assignments were helpful, especially the first one to help better understand DNS.", 1),
-    ("Lecture slides proved very useful for reviewing and studying before exams.", 1),
-    ("Labs were engaging and provided a different perspective on material than home- work or lectures that made course content really understandable.", 1),
-    ("I have learned so many intricate details about networks.", 1),
-    
+    # These example comments are invented for training; none comes from a real course evaluation.
+    ("The only thing I would change is that the professor reads straight from the slides; the class could be more engaging", 1),
+    ("She always makes sure every bit of confusion is cleared up before moving on to the next question", 1),
+    ("Doesn't give much feedback on the lab reports.", 1),
+    ("I enjoyed the hands-on lab activities and the programming assignments where we built a small client and server.", 1),
+    ("I think the class would be more interactive if it was not only slides, but it was still easy to follow along with the professor.", 1),
+    ("Favorite science teacher I've had so far", 1),
+    ("Great slides and practice resources", 1),
+    ("Usually ahead of schedule", 1),
+    ("This professor was a huge step up from the last instructor who taught general chemistry.", 1),
+    ("I felt like the instructor really cared about the students doing well and gave all of us plenty of chances to catch up when we were struggling.", 1),
+    ("The programming assignments were helpful, especially the first one, which helped me understand how DNS works.", 1),
+    ("The lecture slides were very useful for reviewing and studying before exams.", 1),
+    ("Labs were engaging and showed the material from a different angle than homework or lectures, which made the content much easier to understand.", 1),
+    ("I have learned so many small details about how networks and chemical reactions work.", 1),
+
     # ==========================================
     # COMMENTS (1) : SHORT & FRAGMENTED FEEDBACK
     # ==========================================
     ("Labs", 1),
-    ("Extra credits", 1),
-    ("not even needed", 1),
+    ("Extra credit", 1),
+    ("not really needed", 1),
     ("Doing practice problems", 1),
-    ("Class lecture follow along", 1),
+    ("Following along in lecture", 1),
     ("Programming assignments", 1),
     ("very effective", 1),
-    ("Network handout", 1),
-    ("lectures, videos, web resources", 1),
+    ("Worksheet handouts", 1),
+    ("lectures, videos, online resources", 1),
     ("Lecture slides", 1),
-    ("Handouts, and videos", 1),
+    ("Handouts and videos", 1),
     ("Lectures and quizzes", 1),
     ("Lectures", 1),
-    ("Solving slides together", 1),
+    ("Working through slides together", 1),
     ("Group activities were helpful", 1),
-    ("lectures, disscussions", 1)
+    ("lectures, discussions", 1)
 ]
 
 df = pd.DataFrame(data, columns=['text', 'label'])
