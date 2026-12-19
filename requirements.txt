@@ -1,0 +1,5 @@
+# Installs every Python service in one environment.
+# Each service also has its own requirements file if you run them separately.
+-r OCR/requirements.txt
+-r NLP/requirements.txt
+-r ProfessorPortal/backend/requirements.txt
