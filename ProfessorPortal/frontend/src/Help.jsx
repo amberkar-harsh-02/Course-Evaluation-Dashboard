@@ -75,7 +75,7 @@ function Help() {
             <p><b>Analysis Description:</b> Please review the following document for an overview of the analysis performed and guidance on interpreting your results.</p>
             <p>
                 <a 
-                href="https://drive.google.com/file/d/1qSiXn0aJ2M5cgBKqwrhvDSuceaB9F2kk/view?usp=drive_link" 
+                href="https://github.com/amberkar-harsh-02/Course-Evaluation-Dashboard/blob/main/NLP/README.md" 
                 target="_blank" 
                 rel="noopener noreferrer"
                 className="inline-flex bg-blue-600 hover:bg-blue-500 text-white px-6 py-3 rounded-lg font-bold shadow-md transition-all text-sm items-center gap-2 border border-blue-400/30"
@@ -95,26 +95,25 @@ function Help() {
             <h3 className={`text-xl font-bold ${theme.textHeading}`}>A. Importing a Report</h3>
             
             <p className={theme.textSub}>
-              To begin, you will need to download your analysis results and import them into the dashboard.
+              To begin, you need a JSON results file. The research team shares yours with you directly; you can also try the sample file below, which uses made-up comments.
             </p>
 
             <ol className={`list-decimal list-outside ml-5 space-y-2 ${theme.textSub}`}>
-              <li>Click the download button below to open the shared Google Drive folder.</li>
-              <li>Locate the folder labeled with <strong className={theme.textHeading}>your initials and university name</strong>.</li>
-              <li>Download the <strong className={theme.textHeading}>JSON</strong> results file from your folder.</li>
+              <li>Save the results file you received, or open the sample file with the button below.</li>
+              <li>On the sample file&apos;s page, use GitHub&apos;s <strong className={theme.textHeading}>Download raw file</strong> button.</li>
               <li>Go to the <strong className={theme.textHeading}>Dashboard</strong> page and click <strong className={theme.textHeading}>Load JSON File</strong>.</li>
               <li>Select the downloaded JSON file to import your analysis results into the platform.</li>
             </ol>
 
             <div className="mt-2 mb-2">
               <a 
-                href="https://drive.google.com/drive/folders/1u9bE1VYYXE9HXX6t8H7UPZ11k8YfnKnN?usp=drive_link" 
+                href="https://github.com/amberkar-harsh-02/Course-Evaluation-Dashboard/blob/main/samples/synthetic_report.json" 
                 target="_blank" 
                 rel="noopener noreferrer"
                 className="inline-flex bg-blue-600 hover:bg-blue-500 text-white px-6 py-3 rounded-lg font-bold shadow-md transition-all text-sm items-center gap-2 border border-blue-400/30"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                Download Result File(s)
+                Open the Sample File
               </a>
             </div>
 

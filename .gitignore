@@ -35,3 +35,9 @@ CourseEvalApp/backend/storage/
 
 # Local scripts that build the documentation figures, LaTeX and PDF
 docs/documentation-v2/tools/
+
+test/
+
+# Local analysis output and manuscript drafts
+graphify-out/
+docs/*.docx
